@@ -70,7 +70,7 @@ main.wrap{padding-top:24px;padding-bottom:64px}
   <div class="wrap">
     <div class="top"><b>Ciclo de estudos · foco PF</b><span id="sync">Salvando neste aparelho</span></div>
     <nav id="nav">
-      <a href="#hoje">Hoje</a><a href="#ciclo">Ciclo completo</a><a href="#progresso">Progresso e chances</a><a href="#provas">As provas</a><a href="#biblioteca">Biblioteca</a><a href="#ajustes">Ajustes</a>
+      <a href="#hoje">Hoje</a><a href="#ciclo">Ciclo completo</a><a href="#progresso">Progresso e chances</a><a href="#provas">As provas</a><a href="#anteriores">Provas anteriores</a><a href="#biblioteca">Biblioteca</a><a href="#ajustes">Ajustes</a>
     </nav>
   </div>
 </header>
@@ -167,9 +167,21 @@ main.wrap{padding-top:24px;padding-bottom:64px}
   <div class="grid" id="provasList"></div>
 </section>
 
+<style>
+.pvf{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.pvl a{display:inline-block;color:var(--acc);font-weight:600;margin:4px 14px 4px 0}
+.res{font-family:"Inter Tight";font-size:22px;font-weight:700;color:var(--acc)}
+</style>
+<section id="v-anteriores" class="hidden">
+  <h1 style="font-size:36px">Provas anteriores</h1>
+  <p class="mut">Todas as provas que achei de cada concurso. Abra a prova, toque em <b>Fazer esta prova</b>, marque tuas respostas na folha do app com o cronômetro ligado e depois cole o gabarito oficial para o app corrigir.</p>
+  <div class="pvf" id="pvFilter"></div>
+  <div class="grid" id="pvList"></div>
+</section>
+
 <section id="v-biblioteca" class="hidden">
   <h1 style="font-size:36px">Biblioteca gratuita</h1>
-  <p class="mut">Os códigos L1 a L17 aparecem no passo a passo de cada dia. Todos são gratuitos e legais.</p>
+  <p class="mut">Os livros principais. Cada bloco do dia já diz qual fonte abrir e qual parte ler. Todos são gratuitos e legais.</p>
   <div class="grid" id="libList"></div>
 </section>
 
@@ -216,6 +228,28 @@ textarea{width:100%;min-height:120px;border-radius:10px;border:1px solid var(--l
 .tip{background:var(--lime);color:var(--g);border-radius:10px;padding:12px 14px;margin:12px 0;font-weight:500}
 .closex{float:right}
 .hrs{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.rd{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--card)}
+.rd a{color:var(--acc);font-weight:700}
+.rd .w{margin:4px 0 8px}
+.rd details summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;padding:6px 0}
+mark{background:#fff1a8;color:#1b1b00;padding:1px 3px;border-radius:3px}
+.hl{display:flex;gap:8px;align-items:flex-start;margin:6px 0}
+.hl mark{flex:1}
+.hl button{border:0;background:transparent;color:var(--mut);font-size:18px;line-height:1;padding:2px 6px}
+.nrow{display:flex;gap:8px;margin:6px 0}
+.nrow input{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px}
+.ntxt{font:15px/1.45 Inter,system-ui,sans-serif;min-height:90px}
+.ntag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#fff1a8;color:#3d3500;margin:4px 4px 0 0}
+.nprev{display:block;font-size:13px;color:var(--mut);font-style:italic;margin-top:4px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.folha{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:10px 0}
+.it{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;font-size:13px}
+.it b{width:30px;text-align:right;margin-right:4px}
+.it button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;min-width:26px;height:30px;font-size:13px;font-weight:700;padding:0 4px}
+.it button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.it.ok{border-color:#2f9e44;background:light-dark(#e9f7ec,#13301c)}
+.it.bad{border-color:var(--coral);background:light-dark(#ffece8,#3a1a14)}
+.it.an{opacity:.5}
+.timer{font-family:"Inter Tight";font-size:30px;font-weight:700}
 .hrs input{width:90px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
 </style>
 <div id="dlg" class="hidden" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="pane" id="dlgPane"></div></div>
@@ -245,7 +279,7 @@ const LIB=[
  ['L14','Documentação do SQLite','https://www.sqlite.org/fileformat.html','Formato do arquivo, WAL e transações (cai em perícia de celular).'],
  ['L15','Manual de Redação da Presidência da República','https://www.gov.br/pt-br/servicos/consultar-o-manual-de-redacao-da-presidencia-da-republica','Redação oficial. Português.'],
  ['L16','Legislação no Planalto','https://www4.planalto.gov.br/legislacao','CF, Código Penal, CPP, Leis 8.112, 14.133, 13.709, 12.965, 12.527, 4.320, LC 101 e outras.'],
- ['L17','Provas antigas (Cebraspe e FCC)','https://www.cebraspe.org.br/concursos','Provas e gabaritos da PF 2025 e 2018, Bacen 2024 e TCE-RS 2025 na Cebraspe; TRF4 2025 no site da FCC.'],
+ ['L17','Provas antigas (Cebraspe e FCC)','#anteriores','Todas estão na aba Provas anteriores, com folha de respostas e correção.'],
 ];
 const DIST={
  P:[['Criminalística',18],['Segurança da Informação',14],['Banco de Dados',13],['Sistemas Operacionais',10],['Redes',9],['Português',8],['Programação',7],['Direitos Humanos',6],['Direito Administrativo',5],['Raciocínio Lógico',5],['Redação Oficial',4],['Noções de Informática',4],['Direito Constitucional',4],['Processo Penal',4],['Engenharia de Software',3],['Direito Penal',2],['Estruturas de Dados',2],['Arquitetura de Computadores',1],['Marco Civil',1]],
@@ -256,7 +290,7 @@ const DIST={
 const DISTN={P:'PF 2025 – Perito Área 3 (120 itens)',T:'TRF4 2025 – Análise de Sistemas (50 questões)',B:'Bacen 2024 – Analista de TI (120 itens)',C:'TCE-RS 2025 – Auditor de TI (180 itens; específicos sem divisão publicada)'};
 
 let D=null,T=[],DAYS=[],byDate={};
-let S={days:{},prev:0,hd:4};
+let S={days:{},prev:0,hd:4,nt:{},rn:{},pv:{}};
 let db=null,uid=null,cur=null,charts={};
 
 // ---------- login ----------
@@ -272,7 +306,9 @@ $('logout').onclick=()=>{try{localStorage.removeItem('cic_auth')}catch(e){}try{s
 
 // ---------- storage ----------
 function saveLocal(){try{localStorage.setItem('cic_state',JSON.stringify(S))}catch(e){}}
-function loadLocal(){try{const x=JSON.parse(localStorage.getItem('cic_state')||'null');if(x&&x.days)S=Object.assign(S,x)}catch(e){}}
+function loadLocal(){try{const x=JSON.parse(localStorage.getItem('cic_state')||'null');if(x&&x.days)S=Object.assign(S,x)}catch(e){}S.nt=S.nt||{};S.rn=S.rn||{};S.pv=S.pv||{}}
+let ntTimer=null;
+function saveNotes(){saveLocal();clearTimeout(ntTimer);ntTimer=setTimeout(()=>{if(db&&uid)db.doc('data/users/'+uid+'/notes').set({nt:S.nt,rn:S.rn,pv:S.pv}).then(()=>flag('Salvo na nuvem')).catch(()=>flag('Salvo neste aparelho'))},800)}
 function dayState(ds){return S.days[ds]||{}}
 function setDay(ds,patch){
   const v=Object.assign({},dayState(ds),patch);S.days[ds]=v;saveLocal();
@@ -295,12 +331,14 @@ async function connectDb(){
       snap.docs.forEach(doc=>{
         const key=doc.id||'';const v=doc.data()||{};
         if(key==='cfg'){if(v.prev!=null)S.prev=v.prev;if(v.hd)S.hd=v.hd;changed=true}
+        else if(key==='notes'){if(!$('dlg').classList.contains('hidden'))return;S.nt=v.nt||S.nt;S.rn=v.rn||S.rn;S.pv=v.pv||S.pv;changed=true}
         else if(key.startsWith('d')){S.days[key.slice(1)]=Object.assign({},v);changed=true}
       });
       // envia para a nuvem o que só existe neste aparelho
       if(!(snap.metadata&&snap.metadata.fromCache)){
         const inCloud=new Set(snap.docs.map(x=>x.id));
         Object.keys(S.days).forEach(ds=>{if(!inCloud.has('d'+ds))db.doc('data/users/'+uid+'/d'+ds).set(S.days[ds]).catch(()=>{})});
+        if(!inCloud.has('notes')&&(Object.keys(S.nt).length||Object.keys(S.rn).length||Object.keys(S.pv).length))saveNotes();
       }
       flag('Sincronizado entre aparelhos');
       if(changed){saveLocal();render()}
@@ -358,8 +396,32 @@ function bancaFor(t){
   return fcc?'FCC (múltipla escolha)':'Cebraspe (certo/errado)';
 }
 function readHow(t){
-  if(/resumo|questões/.test(t.l)&&!/^L\d/.test(t.l))return 'Não há livro gratuito completo para este tema. Use uma aula gratuita (YouTube) ou a documentação oficial, buscando por "'+t.t+'", e monte o seu próprio resumo a partir dos itens acima.';
-  return 'Leia '+t.l+' (veja a aba Biblioteca). Leia procurando as respostas dos itens acima; pule o que não serve para eles.';
+  const n=(t.r||[]).length;
+  return 'Leia as '+(n>1?n+' fontes':'fonte')+' de "Onde ler" (abaixo), na ordem, exatamente nas partes indicadas. Leia procurando a resposta de cada item da lista acima; pule o que não serve para eles. Sublinhe no app os trechos importantes.';
+}
+function rurl(x){
+  if(!x)return '';
+  if(x.startsWith('wp:'))return 'https://pt.wikipedia.org/w/index.php?search='+encodeURIComponent(x.slice(3))+'&go=Ir';
+  if(x.startsWith('en:'))return 'https://en.wikipedia.org/w/index.php?search='+encodeURIComponent(x.slice(3))+'&go=Go';
+  if(x.startsWith('dd:'))return 'https://duckduckgo.com/?q='+encodeURIComponent(x.slice(3));
+  if(x.startsWith('law:'))return (D.law||{})[x.slice(4)]||'https://www4.planalto.gov.br/legislacao';
+  return x;
+}
+const qUrl=t=>'https://www.google.com/search?q='+encodeURIComponent('questões '+(t.p.some(x=>x!=='T')?'cebraspe':'fcc')+' "'+t.t.replace(/^[A-Za-zÀ-ú]+: /,'').replace(/ \(parte \d\)/,'')+'" qconcursos');
+function noteKey(ds,b){return b.tid!=null?'t'+b.tid:'b'+ds+b.key}
+function topicNotes(tid){
+  const n=(S.nt['t'+tid]||'').trim();let h=0,rn=0;
+  Object.keys(S.rn).forEach(k=>{if(k.split('_')[0]==String(tid)){const v=S.rn[k]||{};h+=(v.h||[]).length;if((v.n||'').trim())rn++}});
+  return {n,h,rn,any:!!(n||h||rn)};
+}
+function blockNotes(ds,b){
+  if(b.tid!=null)return topicNotes(b.tid);
+  const n=(S.nt[noteKey(ds,b)]||'').trim();return {n,h:0,rn:0,any:!!n};
+}
+function noteBadge(x){
+  if(!x.any)return '';
+  const parts=[];if(x.n)parts.push('anotação');if(x.h)parts.push(x.h+' trecho'+(x.h>1?'s':'')+' sublinhado'+(x.h>1?'s':''));if(x.rn)parts.push(x.rn+' nota'+(x.rn>1?'s':'')+' de leitura');
+  return '<br><span class="ntag">📝 '+esc(parts.join(' · '))+'</span>'+(x.n?'<span class="nprev">'+esc(x.n.slice(0,160))+'</span>':'');
 }
 
 // ---------- data / hours ----------
@@ -378,7 +440,7 @@ function renderHoje(){
   const kindL={c:'Conteúdo',r:'Semana de revisão',s:'Semana de simulados',f:'Fim de ano'}[day.k];
   $('hojeHead').innerHTML='<span class="tag">'+esc(label)+'</span><span class="tag">Semana '+day.w+' · '+kindL+'</span>'+(day.h?'<span class="tag c">Feriado: '+esc(day.h)+' (passe para o sábado)</span>':'')+'<h1>'+esc(fmt(cur))+'</h1>'+(t<D.start&&cur===D.start?'<p class="mut">O ciclo começa em '+esc(fmt(D.start))+'. Já dá para olhar o primeiro dia.</p>':'');
   const marks=st.b||{};
-  $('hojeBlocks').innerHTML=blocksOf(day).map(b=>'<button class="blk'+(marks[b.key]?' done':'')+'" data-k="'+b.key+'"><span class="chk">'+(marks[b.key]?'✓':'')+'</span><span><span class="hr">'+b.hr+'</span><br><span class="bt">'+esc(blockTitle(day,b))+'</span>'+(b.tid!=null?'<br>'+(T[b.tid].p.includes('P')?'<span class="tag c">Cai na PF</span>':'<span class="tag" style="background:var(--line);color:var(--ink)">Complemento</span>')+T[b.tid].p.filter(x=>x!=='P').map(x=>'<span class="tag">'+EXN[x]+'</span>').join(''):'')+'</span></button>').join('');
+  $('hojeBlocks').innerHTML=blocksOf(day).map(b=>'<button class="blk'+(marks[b.key]?' done':'')+'" data-k="'+b.key+'"><span class="chk">'+(marks[b.key]?'✓':'')+'</span><span><span class="hr">'+b.hr+'</span><br><span class="bt">'+esc(blockTitle(day,b))+'</span>'+(b.tid!=null?'<br>'+(T[b.tid].p.includes('P')?'<span class="tag c">Cai na PF</span>':'<span class="tag" style="background:var(--line);color:var(--ink)">Complemento</span>')+T[b.tid].p.filter(x=>x!=='P').map(x=>'<span class="tag">'+EXN[x]+'</span>').join(''):'')+noteBadge(blockNotes(cur,b))+'</span></button>').join('');
   $('hojeDone').textContent=st.done?'Dia concluído ✓ (toque para desfazer)':'Marcar o dia como concluído';
   // stats
   const h=totalHours();$('sHoras').textContent=h.toFixed(0);
@@ -414,7 +476,13 @@ function openBlock(ds,key){
     }else{
       html+='<h3>Passo a passo (2 horas)</h3><ol><li><b>19h00 (2 min):</b> leia a lista acima antes de abrir o material.</li><li><b>19h02–20h10:</b> '+esc(readHow(t))+'</li><li><b>20h10–20h40:</b> feche tudo e escreva meia página explicando cada item com as tuas palavras. Depois abra o material e corrija o que errou.</li><li><b>20h40–21h00:</b> crie de 5 a 10 flashcards no Anki com o que esqueceu ou errou.</li></ol>';
     }
-    html+='<h3>Onde ler</h3><p>'+esc(t.l)+'</p>';
+    html+='<h3>Onde ler</h3><p class="note">Toque no nome para abrir. Embaixo de cada fonte tu podes sublinhar trechos (copie e cole o trecho) e deixar uma anotação.</p>';
+    html+=(t.r||[]).map((r,i)=>{const k=b.tid+'_'+i;const v=S.rn[k]||{};const url=rurl(r[1]);
+      return '<div class="rd" data-rk="'+k+'"><b>'+(i+1)+'.</b> '+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(r[0])+' ↗</a>':'<b>'+esc(r[0])+'</b>')+'<div class="w">'+esc(r[2])+'</div>'
+       +'<div class="hls">'+(v.h||[]).map((h,j)=>'<div class="hl"><mark>'+esc(h)+'</mark><button data-delh="'+j+'" aria-label="Apagar trecho">×</button></div>').join('')+'</div>'
+       +'<details'+((v.h||[]).length||(v.n||'')?' open':'')+'><summary>Sublinhar trecho e anotar</summary><div class="nrow"><input placeholder="Cole aqui o trecho que quer sublinhar" aria-label="Trecho para sublinhar"><button class="btn lime" data-addh>Sublinhar</button></div>'
+       +'<textarea class="ntxt" data-rn placeholder="Anotação sobre esta leitura" aria-label="Anotação sobre esta leitura">'+esc(v.n||'')+'</textarea></details></div>'}).join('');
+    html+='<div class="rd"><b>Questões para treinar:</b> <a href="'+esc(qUrl(t))+'" target="_blank" rel="noopener">busca pronta de questões '+esc(bancaFor(t))+' ↗</a>'+(t.p.includes('P')?'<div class="w">E veja como o assunto caiu na PF: aba <a href="#anteriores" data-goprov>Provas anteriores</a>.</div>':'')+'</div>';
   }else if(b.kind==='quest'){
     const ts=day.s.map(i=>T[i]);
     html+='<h3>Passo a passo (30 min)</h3><ol><li>Abra o TEC Concursos ou o QConcursos (as questões são gratuitas com limite diário).</li><li>Filtre pelo assunto e pela banca, de 2020 em diante:<ul>'+ts.map(t=>'<li><b>'+esc(t.t)+'</b>: '+esc(bancaFor(t))+'</li>').join('')+'</ul></li><li>Resolva pelo menos 20 itens. Na Cebraspe, se não tiver certeza, deixe em branco: um erro anula um acerto.</li><li>Cada erro vai para o caderno de erros com o motivo (não sabia, li errado, confundi conceitos).</li></ol>';
@@ -429,17 +497,32 @@ function openBlock(ds,key){
   }else if(b.kind==='simcurto'){
     html+=pd(ds).getDay()===5?'<ol><li>Monte um simulado de 60 itens com questões de todas as áreas do bloco.</li><li>Faça cronometrado (2h30).</li><li>Corrija e anote os erros.</li></ol>':'<p>Resolva 30 a 40 questões dos assuntos revisados hoje.</p>';
   }else{
-    html+='<p>'+esc(b.txt)+'</p><p class="mut">Use as provas da aba Biblioteca (L17). Faça sempre cronometrado, como no dia da prova, e corrija no mesmo dia.</p>';
+    html+='<p>'+esc(b.txt)+'</p><p class="mut">Use a aba <a href="#anteriores" data-goprov style="color:var(--acc);font-weight:600">Provas anteriores</a>: lá tem a prova, a folha de respostas com cronômetro e a correção pelo gabarito oficial.</p>';
   }
+  const nk=noteKey(ds,b);
+  html+='<h3 style="margin-top:18px">Minhas anotações deste bloco</h3><textarea class="ntxt" id="dlgNote" placeholder="Escreva aqui o que quiser lembrar: dúvidas, resumos, o que errou..." aria-label="Minhas anotações deste bloco">'+esc(S.nt[nk]||'')+'</textarea><div class="note">Salva sozinho enquanto tu digitas. Aparece um 📝 no bloco da tela principal.</div>';
   html+='<div class="hrs"><button class="btn" id="dlgMark">'+((st.b||{})[key]?'Desmarcar este bloco':'Marcar este bloco como feito')+'</button></div>';
   html+='<div class="hrs"><label for="dlgH">Horas estudadas neste dia</label><input id="dlgH" type="number" min="0" max="16" step="0.5" value="'+(st.h!=null&&st.h!==''?esc(st.h):'')+'" placeholder="'+S.hd+'"></div>';
   $('dlgPane').innerHTML=html;$('dlg').classList.remove('hidden');$('dlgX').focus();
   $('dlgX').onclick=closeDlg;
+  $('dlgNote').oninput=e=>{const v=e.target.value;if(v.trim())S.nt[nk]=v;else delete S.nt[nk];saveNotes();dirty=true};
+  $('dlgPane').querySelectorAll('.rd[data-rk]').forEach(box=>{
+    const k=box.dataset.rk;const get=()=>Object.assign({h:[],n:''},S.rn[k]||{});
+    const put=v=>{if(!v.h.length&&!(v.n||'').trim())delete S.rn[k];else S.rn[k]=v;saveNotes();dirty=true};
+    const drawH=()=>{const v=get();box.querySelector('.hls').innerHTML=v.h.map((h,j)=>'<div class="hl"><mark>'+esc(h)+'</mark><button data-delh="'+j+'" aria-label="Apagar trecho">×</button></div>').join('')};
+    const inp=box.querySelector('.nrow input');
+    const addH=()=>{const t=inp.value.trim();if(!t)return;const v=get();v.h=v.h.concat([t]);put(v);inp.value='';drawH()};
+    box.querySelector('[data-addh]').onclick=addH;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addH()}};
+    box.querySelector('.hls').onclick=e=>{const d=e.target.closest('[data-delh]');if(!d)return;const v=get();v.h=v.h.filter((_,j)=>j!=d.dataset.delh);put(v);drawH()};
+    box.querySelector('[data-rn]').oninput=e=>{const v=get();v.n=e.target.value;put(v)};
+  });
+  const gp=$('dlgPane').querySelector('[data-goprov]');if(gp)gp.onclick=()=>closeDlg();
   $('dlgMark').onclick=()=>{const bm=Object.assign({},dayState(ds).b||{});bm[key]=!bm[key];const all=blocksOf(day).every(x=>bm[x.key]);setDay(ds,{b:bm,done:all?true:dayState(ds).done});closeDlg();render()};
   $('dlgH').onchange=e=>{setDay(ds,{h:e.target.value===''?null:Number(e.target.value)});render()};
   $('dlgPane').querySelectorAll('input[data-o]').forEach(i=>i.onchange=()=>{const o=Object.assign({},dayState(ds).o||{});o[i.dataset.o]=i.checked;setDay(ds,{o})});
 }
-function closeDlg(){$('dlg').classList.add('hidden')}
+let dirty=false;
+function closeDlg(){if(pvTick){clearInterval(pvTick);pvTick=null}$('dlg').classList.add('hidden');if(dirty){dirty=false;render()}}
 $('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeDlg()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeDlg()});
 
@@ -459,7 +542,7 @@ function renderCiclo(){
     const k=weeks[w][0].k;const doneN=weeks[w].filter(d=>isDone(d.d)).length;
     html+='<div class="wk card"><h3><span>Semana '+w+' · '+({c:'Conteúdo',r:'Revisão',s:'Simulados',f:'Fim de ano'}[k])+'</span><span class="mut" style="font-size:14px">'+doneN+'/5 · '+esc(fmt(weeks[w][0].d).split(', ')[1])+'</span></h3>'+ds.map(d=>{
       const title=d.k==='c'?d.s.map(i=>T[i].t).join(' + '):(d.k==='r'?'Revisão do bloco':d.x);
-      return '<div class="drow"><input type="checkbox" aria-label="Concluído" data-d="'+d.d+'"'+(isDone(d.d)?' checked':'')+'><button data-open="'+d.d+'"><span class="dt">'+esc(fmt(d.d))+(d.h?' · feriado':'')+'</span><br><b>'+esc(title)+'</b>'+(d.k==='c'?'<br><span class="dt">18h: '+esc(T[d.b].t)+'</span>':'')+'</button></div>'}).join('')+'</div>';
+      return '<div class="drow"><input type="checkbox" aria-label="Concluído" data-d="'+d.d+'"'+(isDone(d.d)?' checked':'')+'><button data-open="'+d.d+'"><span class="dt">'+esc(fmt(d.d))+(d.h?' · feriado':'')+'</span><br><b>'+esc(title)+'</b>'+(d.k==='c'?'<br><span class="dt">18h: '+esc(T[d.b].t)+'</span>':'')+(d.k==='c'&&[d.b,...d.s].some(i=>topicNotes(i).any)?'<br><span class="ntag">📝 tem anotação</span>':'')+'</button></div>'}).join('')+'</div>';
   });
   $('cicloList').innerHTML=html||'<p class="mut">Nada encontrado.</p>';
 }
@@ -508,19 +591,105 @@ function renderProvas(){
   $('provasList').innerHTML=Object.keys(D.exams).map(ex=>{const e=D.exams[ex];const dist=DIST[ex];const mx=Math.max(...dist.map(x=>x[1]));const c=coverage(ex);
     return '<div class="card"><h2 style="font-size:26px">'+esc(e.n)+'</h2><p><b>'+esc(e.c)+'</b><br><span class="mut">Banca: '+esc(e.b)+' · '+esc(e.sal)+'</span></p><p>'+esc(e.prova)+'</p><p class="mut">'+esc(DISTN[ex])+'</p>'+dist.map(([n,v])=>'<div class="arow"><div>'+esc(n)+'<div class="bar"><i style="width:'+(v/mx*100)+'%;background:'+COL[ex]+'"></i></div></div><b>'+v+'</b></div>').join('')+'<p style="margin-top:12px">Conteúdo coberto: <b>'+(c*100).toFixed(0)+'%</b> · chance estimada: <b>'+(prob(ex,h,c)*100).toFixed(0)+'%</b></p></div>'}).join('');
 }
-function renderLib(){$('libList').innerHTML=LIB.map(([c,n,u,d])=>'<div class="card"><span class="tag">'+c+'</span><h3>'+esc(n)+'</h3><p class="mut">'+esc(d)+'</p><a href="'+u+'" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">Abrir</a></div>').join('')}
+function renderLib(){$('libList').innerHTML=LIB.map(([c,n,u,d])=>'<div class="card"><span class="tag">'+c+'</span><h3>'+esc(n)+'</h3><p class="mut">'+esc(d)+'</p><a href="'+u+'"'+(u[0]==='#'?'':' target="_blank" rel="noopener"')+' style="color:var(--acc);font-weight:600">Abrir</a></div>').join('')}
+
+// ---------- provas anteriores ----------
+const DDG=q=>'https://duckduckgo.com/?q='+encodeURIComponent('\\ '+q);
+const PV=[
+ {id:'pf25',ex:'P',ano:2025,banca:'Cebraspe',cargo:'Perito Criminal Federal – Área 3 (Informática Forense)',tipo:'CE',n:120,min:270,obs:'Itens 1 a 50: conhecimentos básicos (caderno de básicos de Perito). Itens 51 a 120: específicos da Área 3. Mais a discursiva de 30 linhas.',
+  l:[['Caderno da Área 3','https://arquivos.qconcursos.com/prova/arquivo_prova/135118/cespe-cebraspe-2025-policia-federal-perito-criminal-federal-area-3-informatica-forense-prova.pdf'],['Cadernos oficiais (básicos de Perito)','https://www.gov.br/pf/pt-br/acesso-a-informacao/servidores/concursos/provas-e-gabaritos-de-concursos-anteriores/concurso-carreira-policial-2025/provas-objetivas/cadernos-de-prova'],['Gabarito dos básicos','https://cdn.cebraspe.org.br/concursos/pf_25/arquivos/5A49198A6084706823226C79C28FFDBB1129FD5D938C9919AD9C1FC97E54701A.pdf'],['Gabarito da Área 3',DDG('gabarito oficial definitivo PF 2025 perito criminal federal área 3 informática forense cebraspe')],['Discursiva: padrão de resposta','https://cdn.cebraspe.org.br/concursos/PF_25/arquivos/D2D4C6C3DCB37954F7268220891582B67F81A41042156DFD8140D313792EAD8D.pdf']]},
+ {id:'pf18',ex:'P',ano:2018,banca:'Cebraspe',cargo:'Perito Criminal Federal – Área 3 (Informática)',tipo:'CE',n:120,min:270,obs:'Mesma banca e mesma área: é o melhor treino depois da de 2025.',
+  l:[['Prova completa','https://apcf.org.br/wp-content/uploads/2022/02/perito_criminal_federal_area_3_informatica.pdf'],['Gabarito',DDG('gabarito definitivo PF 2018 perito criminal federal área 3 cespe')],['Questões comentadas (específicos)','https://www.estrategiaconcursos.com.br/blog/?p=141884']]},
+ {id:'pf13',ex:'P',ano:2013,banca:'Cespe',cargo:'Perito Criminal Federal – Área 3 (Informática)',tipo:'CE',n:120,min:270,obs:'Prova mais antiga: o estilo é o mesmo, mas alguns temas mudaram.',
+  l:[['Prova',DDG('prova cespe 2013 polícia federal perito criminal federal área 3 pdf')],['Gabarito',DDG('gabarito cespe 2013 polícia federal perito criminal área 3')]]},
+ {id:'trf25',ex:'T',ano:2025,banca:'FCC',cargo:'Analista Judiciário – Análise de Sistemas de Informação',tipo:'ME',n:50,min:240,obs:'Questões 1 a 20: gerais (peso 1). 21 a 50: específicas (peso 2). Mais o estudo de caso.',
+  l:[['Prova (questões)','https://www.qconcursos.com/questoes-de-concursos/provas/fcc-2025-trf-4-regiao-analista-judiciario-area-apoio-especializado-especialidade-analise-de-sistemas-de-informacao/questoes'],['Gabarito','https://arquivos.qconcursos.com/prova/arquivo_gabarito/134260/fcc-2025-trf-4-regiao-analista-judiciario-area-apoio-especializado-especialidade-analise-de-sistemas-de-informacao-gabarito.pdf']]},
+ {id:'trf19',ex:'T',ano:2019,banca:'FCC',cargo:'Analista Judiciário – Sistemas de Tecnologia da Informação',tipo:'ME',n:60,min:240,obs:'Confira o total de questões no caderno e ajuste na folha.',
+  l:[['Prova',DDG('prova FCC 2019 TRF 4ª região analista judiciário sistemas de tecnologia da informação pdf')],['Gabarito',DDG('gabarito FCC 2019 TRF 4ª região analista judiciário sistemas de tecnologia da informação')]]},
+ {id:'trf14',ex:'T',ano:2014,banca:'FCC',cargo:'Analista Judiciário – Apoio Especializado – Informática',tipo:'ME',n:60,min:240,obs:'Confira o total de questões no caderno e ajuste na folha.',
+  l:[['Prova',DDG('prova FCC 2014 TRF 4ª região analista judiciário apoio especializado informática pdf')],['Gabarito',DDG('gabarito FCC 2014 TRF 4ª região analista judiciário informática')]]},
+ {id:'bc24',ex:'B',ano:2024,banca:'Cebraspe',cargo:'Analista – Tecnologia da Informação',tipo:'CE',n:120,min:270,obs:'Itens 1 a 50: básicos. 51 a 120: específicos. Mais 2 discursivas (dissertação de atualidades e situação-problema de TI).',
+  l:[['Prova','https://arquivos.qconcursos.com/prova/arquivo_prova/115515/cespe-cebraspe-2024-bacen-analista-area-tecnologia-da-informacao-prova.pdf'],['Gabarito',DDG('gabarito definitivo cebraspe 2024 BCB analista tecnologia da informação')],['Discursiva P3: padrão de resposta','https://arquivos.qconcursos.com/prova/arquivo_gabarito/115517/cespe-cebraspe-2024-bacen-analista-area-tecnologia-da-informacao-prova-discursiva-gabarito.pdf'],['Discursiva P4: padrão de resposta','https://cdn.cebraspe.org.br/concursos/BCB_24/arquivos/BCB_24_PADRO_DE_RESPOSTA_DEFINITIVO_CARGO_2.PDF']]},
+ {id:'bc13',ex:'B',ano:2013,banca:'Cespe',cargo:'Analista – Área 1: Análise e Desenvolvimento de Sistemas',tipo:'CE',n:120,min:270,obs:'Prova antiga do Bacen, mesma banca.',
+  l:[['Prova','https://www.estudegratis.com.br/images/provas/27064-cespe-2013-bacen-analista-analise-e-desenvolvimento-de-sistemas-prova.pdf'],['Gabarito',DDG('gabarito cespe 2013 bacen analista área 1 análise e desenvolvimento de sistemas')]]},
+ {id:'tce25g',ex:'C',ano:2025,banca:'Cebraspe',cargo:'Auditor de Controle Externo – Conhecimentos gerais (P1)',tipo:'CE',n:80,min:180,obs:'Prova P1, igual para todos os auditores.',
+  l:[['Prova','https://arquivos.qconcursos.com/prova/arquivo_prova/139088/cespe-cebraspe-2025-tce-rs-auditor-de-controle-externo-conhecimentos-gerais-cargos-de-1-a-4-prova.pdf'],['Gabarito',DDG('gabarito definitivo cebraspe 2025 TCE-RS auditor de controle externo conhecimentos gerais')]]},
+ {id:'tce25e',ex:'C',ano:2025,banca:'Cebraspe',cargo:'Auditor de Controle Externo – TI (P2, específicos)',tipo:'CE',n:100,min:210,obs:'Mais as 2 discursivas de 15 linhas.',
+  l:[['Prova','https://arquivos.qconcursos.com/prova/arquivo_prova/139092/cespe-cebraspe-2025-tce-rs-auditor-de-controle-externo-ace-especialidade-tecnologia-da-informacao-prova.pdf'],['Gabarito','https://cdn.cebraspe.org.br/concursos/TCE_RS_25/arquivos/8A75D46D7873A4767936A670A6468C132E6E8EE2B8CF2A5AD2D7615EDD29F7D9.pdf']]},
+ {id:'tce18',ex:'C',ano:2018,banca:'FCC',cargo:'Auditor Público Externo (concurso anterior)',tipo:'ME',n:100,min:270,obs:'Concurso anterior do TCE-RS, outra banca. Se não houver caderno de TI, use o de Administração Pública só para os conhecimentos gerais. Ajuste o total de questões na folha.',
+  l:[['Questões da prova (Administração Pública)','https://questoes.grancursosonline.com.br/prova/tce-rs-rs-2018-fcc-auditor-publico-externo-area-administracao-publica'],['Procurar caderno de TI',DDG('prova FCC 2018 TCE-RS auditor público externo ciência da computação pdf')]]},
+];
+let pvFilter='',pvTick=null;
+function pvState(id){return Object.assign({a:{},g:'',n:null,t:0,r:null,nota:''},S.pv[id]||{})}
+function pvPut(id,v){S.pv[id]=v;saveNotes()}
+function renderAnt(){
+  const ex=[['','Todas'],['P','PF'],['T','TRF4'],['B','Bacen'],['C','TCE-RS']];
+  $('pvFilter').innerHTML=ex.map(([k,n])=>'<button class="btn '+(pvFilter===k?'':'alt')+'" data-pf="'+k+'">'+n+'</button>').join('');
+  $('pvList').innerHTML=PV.filter(p=>!pvFilter||p.ex===pvFilter).map(p=>{
+    const st=pvState(p.id);const r=st.r;
+    return '<div class="card"><span class="tag'+(p.ex==='P'?' c':'')+'">'+EXN[p.ex]+' '+p.ano+'</span><span class="tag">'+esc(p.banca)+'</span><span class="tag">'+(p.tipo==='CE'?'certo/errado':'múltipla escolha')+'</span>'
+      +'<h3 style="margin-top:8px">'+esc(p.cargo)+'</h3><p class="note">'+esc(p.obs)+'</p><div class="pvl">'+p.l.map(([n,u])=>'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(n)+' ↗</a>').join('')+'</div>'
+      +(r?'<p><span class="res">'+(p.tipo==='CE'?'Nota líquida '+r.liq:r.ac+' acertos')+'</span> <span class="mut">('+r.pc+'% · feita em '+esc(r.dt)+')</span></p>':(Object.keys(st.a).length?'<p class="mut">Em andamento: '+Object.keys(st.a).length+' respondidas.</p>':''))
+      +((st.nota||'').trim()?'<span class="ntag">📝 tem anotação</span><span class="nprev">'+esc(st.nota.slice(0,140))+'</span>':'')
+      +'<div style="margin-top:12px"><button class="btn" data-pv="'+p.id+'">'+(r?'Ver correção / refazer':(Object.keys(st.a).length?'Continuar':'Fazer esta prova'))+'</button></div></div>'}).join('');
+}
+$('pvFilter').addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(b){pvFilter=b.dataset.pf;renderAnt()}});
+$('pvList').addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(b)openPV(b.dataset.pv)});
+function parseGab(txt,tipo){
+  const lines=txt.split(/\n/).filter(l=>!/anulad/i.test(l));
+  const re=tipo==='CE'?/^[CEX]$/i:/^[A-EX]$/i;
+  return lines.join(' ').split(/[\s,;|]+/).filter(w=>re.test(w)).map(w=>w.toUpperCase());
+}
+function fmtT(s){s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(x).padStart(2,'0')}
+function openPV(id){
+  const p=PV.find(x=>x.id===id);let st=pvState(id);if(!st.n)st.n=p.n;
+  const opts=p.tipo==='CE'?['C','E']:['A','B','C','D','E'];
+  let run=false,t0=0;
+  const draw=()=>{
+    const gab=parseGab(st.g||'',p.tipo);const show=!!st.r;
+    let html='<button class="btn alt closex" id="dlgX">Fechar</button><div class="mut">'+EXN[p.ex]+' '+p.ano+' · '+esc(p.banca)+'</div><h2 id="dlgT">'+esc(p.cargo)+'</h2><div class="pvl">'+p.l.map(([n,u])=>'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(n)+' ↗</a>').join('')+'</div>';
+    html+='<div class="rd"><div class="mut">Tempo (prova real: '+fmtT(p.min*60)+')</div><div class="timer" id="pvClock">'+fmtT(st.t)+'</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn" id="pvRun">'+(run?'Pausar':'Iniciar cronômetro')+'</button><button class="btn alt" id="pvZero">Zerar</button></div></div>';
+    html+='<div class="hrs"><label for="pvN">Total de itens</label><input id="pvN" type="number" min="1" max="250" value="'+st.n+'"></div>';
+    html+='<p class="note">'+(p.tipo==='CE'?'Toque C (certo) ou E (errado). Deixe em branco se não souber: na Cebraspe, cada erro anula um acerto.':'Toque na letra que tu marcaste.')+' Toque de novo para desmarcar.</p>';
+    html+='<div class="folha" id="pvF">';
+    for(let i=1;i<=st.n;i++){const a=st.a[i];let cls='';if(show&&gab[i-1]){if(gab[i-1]==='X')cls=' an';else if(a)cls=a===gab[i-1]?' ok':' bad'}
+      html+='<div class="it'+cls+'"><b>'+i+'</b>'+opts.map(o=>'<button data-i="'+i+'" data-o="'+o+'" class="'+(a===o?'on':'')+'" aria-label="Item '+i+' '+o+'">'+o+'</button>').join('')+(show&&gab[i-1]&&gab[i-1]!==a&&gab[i-1]!=='X'?'<span class="mut" style="margin-left:auto">'+gab[i-1]+'</span>':'')+'</div>'}
+    html+='</div>';
+    html+='<h3>Corrigir</h3><p class="note">Abra o gabarito oficial, selecione tudo, copie e cole abaixo. O app pega só as letras '+(p.tipo==='CE'?'C, E e X (anulado)':'A a E e X (anulada)')+', na ordem.'+(p.id==='pf25'?' Na PF 2025, cole primeiro o gabarito dos básicos e depois o da Área 3.':'')+'</p>';
+    html+='<textarea id="pvG" placeholder="Cole aqui o gabarito oficial">'+esc(st.g||'')+'</textarea><div class="note" id="pvGn">'+(st.g?'Li '+gab.length+' respostas no gabarito (a folha tem '+st.n+').':'')+'</div>';
+    html+='<div class="hrs"><button class="btn" id="pvCorr">Corrigir minha prova</button>'+(st.r?'<button class="btn alt" id="pvReset">Refazer do zero</button>':'')+'</div>';
+    if(st.r){const r=st.r;html+='<div class="rd"><div class="res">'+(p.tipo==='CE'?'Nota líquida: '+r.liq+' de '+r.val:r.ac+' acertos de '+r.val)+'</div><p>Acertos: <b>'+r.ac+'</b> · Erros: <b>'+r.er+'</b> · Em branco: <b>'+r.br+'</b>'+(r.an?' · Anulados: <b>'+r.an+'</b>':'')+' · Tempo: <b>'+fmtT(st.t)+'</b></p><p class="note">Na folha acima: verde = acertou, vermelho = errou (a letra certa aparece ao lado).</p></div>'}
+    html+='<h3>Anotações sobre esta prova</h3><textarea class="ntxt" id="pvNota" placeholder="O que errou, o que precisa revisar...">'+esc(st.nota||'')+'</textarea>';
+    $('dlgPane').innerHTML=html;$('dlg').classList.remove('hidden');
+    $('dlgX').onclick=()=>{if(run){st.t+=(Date.now()-t0)/1000;pvPut(id,st)}closeDlg();renderAnt()};
+    $('pvRun').onclick=()=>{if(run){st.t+=(Date.now()-t0)/1000;run=false;clearInterval(pvTick);pvTick=null;pvPut(id,st)}else{run=true;t0=Date.now();pvTick=setInterval(()=>{const c=$('pvClock');if(c)c.textContent=fmtT(st.t+(Date.now()-t0)/1000)},1000)}$('pvRun').textContent=run?'Pausar':'Iniciar cronômetro'};
+    $('pvZero').onclick=()=>{st.t=0;t0=Date.now();$('pvClock').textContent=fmtT(0);pvPut(id,st)};
+    $('pvN').onchange=e=>{st.n=Math.min(250,Math.max(1,+e.target.value||p.n));pvPut(id,st);keep()};
+    $('pvF').onclick=e=>{const bt=e.target.closest('button[data-i]');if(!bt)return;const i=bt.dataset.i,o=bt.dataset.o;if(st.a[i]===o)delete st.a[i];else st.a[i]=o;pvPut(id,st);bt.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',st.a[i]===x.dataset.o))};
+    $('pvG').oninput=e=>{st.g=e.target.value;pvPut(id,st);$('pvGn').textContent='Li '+parseGab(st.g,p.tipo).length+' respostas no gabarito (a folha tem '+st.n+').'};
+    $('pvCorr').onclick=()=>{const g=parseGab(st.g||'',p.tipo);if(!g.length){$('pvGn').textContent='Cole o gabarito primeiro.';return}
+      let ac=0,er=0,br=0,an=0;for(let i=1;i<=st.n;i++){const gi=g[i-1];const a=st.a[i];if(gi==='X'){an++;continue}if(!gi){if(!a)br++;continue}if(!a)br++;else if(a===gi)ac++;else er++}
+      const val=st.n-an;const liq=p.tipo==='CE'?ac-er:ac;const d=new Date();
+      st.r={ac,er,br,an,val,liq,pc:Math.round(Math.max(0,liq)/Math.max(1,val)*100),dt:String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()};
+      if(run){st.t+=(Date.now()-t0)/1000;run=false;clearInterval(pvTick);pvTick=null}pvPut(id,st);keep()};
+    const rs=$('pvReset');if(rs)rs.onclick=()=>{if(!confirm('Apagar tuas respostas desta prova e começar de novo? O gabarito e as anotações ficam.'))return;st.a={};st.r=null;st.t=0;pvPut(id,st);keep()};
+    $('pvNota').oninput=e=>{st.nota=e.target.value;pvPut(id,st)};
+  };
+  const keep=()=>{const y=$('dlgPane').scrollTop;if(run){st.t+=(Date.now()-t0)/1000;t0=Date.now()}draw();$('dlgPane').scrollTop=y;if(run&&!pvTick)pvTick=setInterval(()=>{const c=$('pvClock');if(c)c.textContent=fmtT(st.t+(Date.now()-t0)/1000)},1000)};
+  draw();$('dlgX').focus();
+}
 
 // ---------- ajustes ----------
 function renderAj(){$('aPrev').value=S.prev;$('aHd').value=S.hd;$('bkTxt').value=JSON.stringify(S)}
 $('aPrev').onchange=e=>{S.prev=Math.max(0,+e.target.value||0);setCfg();render()};
 $('aHd').onchange=e=>{S.hd=Math.min(12,Math.max(1,+e.target.value||4));setCfg();render()};
 $('bkCopy').onclick=async()=>{$('bkTxt').value=JSON.stringify(S);try{await navigator.clipboard.writeText($('bkTxt').value);$('bkMsg').textContent='Copiado.'}catch(e){$('bkTxt').select();$('bkMsg').textContent='Selecionei o texto: copie com Ctrl+C ou segurando o dedo.'}};
-$('bkLoad').onclick=()=>{try{const x=JSON.parse($('bkTxt').value);if(!x.days)throw 0;S=Object.assign({days:{},prev:0,hd:4},x);saveLocal();setCfg();Object.keys(S.days).forEach(ds=>setDay(ds,{}));$('bkMsg').textContent='Restaurado.';render()}catch(e){$('bkMsg').textContent='Texto inválido.'}};
+$('bkLoad').onclick=()=>{try{const x=JSON.parse($('bkTxt').value);if(!x.days)throw 0;S=Object.assign({days:{},prev:0,hd:4,nt:{},rn:{},pv:{}},x);saveLocal();setCfg();saveNotes();Object.keys(S.days).forEach(ds=>setDay(ds,{}));$('bkMsg').textContent='Restaurado.';render()}catch(e){$('bkMsg').textContent='Texto inválido.'}};
 
 // ---------- routing ----------
-const VIEWS=['hoje','ciclo','progresso','provas','biblioteca','ajustes'];
+const VIEWS=['hoje','ciclo','progresso','provas','anteriores','biblioteca','ajustes'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'hoje';VIEWS.forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));renderView(v)}
-function renderView(v){if(!D)return;({hoje:renderHoje,ciclo:renderCiclo,progresso:renderProg,provas:renderProvas,biblioteca:renderLib,ajustes:renderAj})[v]()}
+function renderView(v){if(!D)return;({hoje:renderHoje,ciclo:renderCiclo,progresso:renderProg,provas:renderProvas,anteriores:renderAnt,biblioteca:renderLib,ajustes:renderAj})[v]()}
 function render(){route()}
 addEventListener('hashchange',route);
 
