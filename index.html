@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ciclo de estudos – Concursos de TI</title>
+<meta name="claude:search" content="App de estudos para concursos de TI com ciclo diário de um ano, checklist do dia, passo a passo de cada assunto, revisão espaçada, registro de horas e gráficos de progresso e de chance estimada por prova. Visual verde-escuro com destaques em lima e coral, parecido com um planner ou trilha de estudos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--g:#00463c;--g2:#0b5a4e;--lime:#e6f5c8;--coral:#ff6f59;--bg:light-dark(#ffffff,#0d1714);--card:light-dark(#f4f7f5,#15231f);--line:light-dark(#d9e2de,#26382f);--ink:light-dark(#0f1f1b,#e8f0ec);--mut:light-dark(#4d615a,#9fb3aa);--acc:light-dark(#00463c,#b9e48a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;margin:0 0 .4em}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#login{min-height:100vh;display:grid;place-items:center;background:var(--g);color:#fff;padding:24px}
+#login form{width:min(380px,100%);background:#0b5a4e;border-radius:14px;padding:28px}
+#login h1{font-size:34px;color:var(--lime)}
+#login p{color:#cfe3da;margin:0 0 18px}
+#login label{display:block;font-size:14px;margin:12px 0 4px;color:#e6f5c8}
+#login input{width:100%;padding:12px;border-radius:8px;border:0;font-size:16px}
+#login button{margin-top:18px;width:100%;padding:13px;border:0;border-radius:8px;background:var(--lime);color:var(--g);font-weight:700;font-size:16px}
+#lerr{color:#ffb4a8;min-height:1.4em;margin-top:10px;font-size:14px}
+</style>
+<section id="login">
+  <form id="lform" autocomplete="on">
+    <h1>Ciclo de estudos</h1>
+    <p>Foco: Perito Criminal Federal (PF) · também TRF4, Bacen e TCE-RS</p>
+    <label for="lu">Login</label><input id="lu" name="username" autocomplete="username" required>
+    <label for="lp">Senha</label><input id="lp" name="password" type="password" autocomplete="current-password" required>
+    <button type="submit">Entrar</button>
+    <div id="lerr" role="alert"></div>
+  </form>
+</section>
+
+<div id="app" class="hidden">
+<style>
+header{background:var(--g);color:#fff}
+.top{display:flex;align-items:center;gap:16px;justify-content:space-between;padding:14px 0}
+.top b{font-family:"Inter Tight";font-size:20px;color:var(--lime)}
+nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:10px}
+nav a{flex:none;color:#d7ebe2;text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:500;font-size:15px}
+nav a.on{background:var(--lime);color:var(--g)}
+#sync{font-size:13px;color:#cfe3da}
+main.wrap{padding-top:24px;padding-bottom:64px}
+@media(max-width:600px){#sync{display:none}.top b{font-size:18px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.mut{color:var(--mut)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--lime);color:var(--g);margin:2px 4px 2px 0}
+.tag.c{background:var(--coral);color:#fff}
+.btn{border:0;border-radius:10px;padding:11px 16px;background:var(--g);color:#fff;font-weight:600;min-height:44px}
+.btn.alt{background:transparent;color:var(--acc);border:1px solid var(--line)}
+.btn.lime{background:var(--lime);color:var(--g)}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+</style>
+<header>
+  <div class="wrap">
+    <div class="top"><b>Ciclo de estudos · foco PF</b><span id="sync">Salvando neste aparelho</span></div>
+    <nav id="nav">
+      <a href="#hoje">Hoje</a><a href="#ciclo">Ciclo completo</a><a href="#progresso">Progresso e chances</a><a href="#provas">As provas</a><a href="#biblioteca">Biblioteca</a><a href="#ajustes">Ajustes</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<style>
+.hero{display:grid;gap:20px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.dayhead h1{font-size:clamp(30px,5vw,44px)}
+.blocks{display:grid;gap:10px;margin-top:14px}
+.blk{display:flex;gap:12px;align-items:flex-start;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left;width:100%;color:inherit}
+.blk:hover{border-color:var(--acc)}
+.blk .chk{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--acc);display:grid;place-items:center;font-weight:700;color:var(--g)}
+.blk.done .chk{background:var(--acc);color:var(--bg)}
+.blk.done .bt{text-decoration:line-through;opacity:.7}
+.blk .hr{font-size:13px;color:var(--mut);font-weight:600}
+.blk .bt{font-weight:600}
+.stat{font-family:"Inter Tight";font-size:40px;font-weight:700;color:var(--acc);line-height:1}
+.note{font-size:13px;color:var(--mut)}
+.warn{background:var(--coral);color:#fff;border-radius:10px;padding:10px 14px;font-weight:600}
+</style>
+<section id="v-hoje">
+  <div class="hero">
+    <div class="card">
+      <div class="dayhead" id="hojeHead"></div>
+      <div class="blocks" id="hojeBlocks"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+        <button class="btn" id="hojeDone">Marcar o dia como concluído</button>
+        <button class="btn alt" id="hojePrev">Dia anterior</button>
+        <button class="btn alt" id="hojeNext">Próximo dia</button>
+        <button class="btn alt" id="hojeToday">Voltar para hoje</button>
+      </div>
+    </div>
+    <div class="grid" style="grid-template-columns:minmax(0,1fr)">
+      <div class="card"><div class="mut">Horas estudadas</div><div class="stat" id="sHoras">0</div><div class="note" id="sHorasN"></div></div>
+      <div class="card"><div class="mut">Ciclo concluído</div><div class="stat" id="sCiclo">0%</div><div class="bar" style="margin-top:10px"><i id="sCicloBar" style="width:0"></i></div></div>
+      <div class="card" id="sAtraso"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.wk{margin-top:18px}
+.wk h3{font-size:18px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.drow{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.drow input{width:24px;height:24px;accent-color:var(--g)}
+.drow button{all:unset;cursor:pointer;display:block}
+.drow button:focus-visible{outline:3px solid var(--coral)}
+.drow .dt{font-size:13px;color:var(--mut)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.filters select,.filters input[type=search]{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;min-height:44px}
+</style>
+<section id="v-ciclo" class="hidden">
+  <h1 style="font-size:36px">Ciclo completo: 51 semanas</h1>
+  <p class="mut">Jan a mar: base · abr a jun: aprofundamento · jul a set: temas avançados · out a nov: últimos temas · nov a dez: simulados. A última semana de cada bloco é só de revisão.</p>
+  <div class="filters">
+    <input type="search" id="fq" placeholder="Buscar assunto (ex.: OAuth, RAID, crase)">
+    <select id="fp"><option value="">Todas as provas</option><option value="P">Só o que cai na PF</option><option value="T">TRF4</option><option value="B">Bacen</option><option value="C">TCE-RS</option></select>
+    <select id="fs"><option value="">Todos</option><option value="0">Pendentes</option><option value="1">Concluídos</option></select>
+  </div>
+  <div id="cicloList"></div>
+</section>
+
+<style>
+.charts{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.chartbox{position:relative;height:300px}
+.prob{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.prob .card b{font-family:"Inter Tight";font-size:34px;color:var(--acc)}
+.arow{display:grid;grid-template-columns:minmax(0,1fr) 60px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+</style>
+<section id="v-progresso" class="hidden">
+  <h1 style="font-size:36px" id="progTitle">Progresso e chances</h1>
+  <p><span class="tag c">Foco principal: PF</span></p>
+  <p class="mut">A chance é uma estimativa feita a partir das tuas horas e do quanto do conteúdo de cada prova tu já cobriu. Não é previsão oficial: serve para ver a tendência.</p>
+  <div class="prob" id="probCards"></div>
+  <div class="charts" style="margin-top:16px">
+    <div class="card"><h3>Chance estimada x horas de estudo</h3><div class="chartbox"><canvas id="cProb"></canvas></div><p class="note">O ponto em cada linha é onde tu estás hoje.</p></div>
+    <div class="card"><h3>Horas por semana</h3><div class="chartbox"><canvas id="cWeek"></canvas></div></div>
+    <div class="card"><h3>Horas acumuladas x planejado</h3><div class="chartbox"><canvas id="cCum"></canvas></div></div>
+    <div class="card"><h3>Conteúdo coberto por área</h3><div id="areaBars"></div></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>Simular ritmo</h3>
+    <p class="mut">Quantas horas por semana tu vais estudar daqui para frente?</p>
+    <input type="range" id="ritmo" min="5" max="40" step="1" value="20" style="width:100%"> <b id="ritmoV">20 h/semana</b>
+    <div id="ritmoOut" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<section id="v-provas" class="hidden">
+  <h1 style="font-size:36px">As quatro provas</h1>
+  <p class="mut">Distribuição de questões da última prova de cada concurso, para tu saber onde está o peso.</p>
+  <div class="grid" id="provasList"></div>
+</section>
+
+<section id="v-biblioteca" class="hidden">
+  <h1 style="font-size:36px">Biblioteca gratuita</h1>
+  <p class="mut">Os códigos L1 a L17 aparecem no passo a passo de cada dia. Todos são gratuitos e legais.</p>
+  <div class="grid" id="libList"></div>
+</section>
+
+<style>
+.set label{display:block;font-weight:600;margin:14px 0 6px}
+.set input{padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;width:min(320px,100%)}
+textarea{width:100%;min-height:120px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:14px/1.4 monospace;padding:10px}
+</style>
+<section id="v-ajustes" class="hidden">
+  <h1 style="font-size:36px">Ajustes</h1>
+  <div class="grid">
+    <div class="card set">
+      <label for="aPrev">Horas que tu já estudaste antes de usar o app</label>
+      <input id="aPrev" type="number" min="0" step="1">
+      <label for="aHd">Horas padrão por dia concluído</label>
+      <input id="aHd" type="number" min="1" max="12" step="0.5">
+      <p class="note">Salva sozinho quando tu muda.</p>
+    </div>
+    <div class="card">
+      <h3>Cópia de segurança</h3>
+      <p class="mut">Copie o texto abaixo e guarde. Para restaurar, cole e toque em Restaurar.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="bkCopy">Copiar backup</button><button class="btn alt" id="bkLoad">Restaurar</button></div>
+      <textarea id="bkTxt" aria-label="Backup" style="margin-top:10px"></textarea>
+      <div id="bkMsg" class="note"></div>
+    </div>
+    <div class="card">
+      <h3>Sair</h3>
+      <p class="mut">O login é só uma trava simples de tela. Quem protege de verdade é a tua conta do Claude.</p>
+      <button class="btn alt" id="logout">Sair do app</button>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+
+<style>
+#dlg{position:fixed;inset:0;background:rgba(0,20,15,.55);display:flex;justify-content:flex-end;z-index:20}
+#dlg .pane{background:var(--bg);width:min(720px,100%);height:100%;overflow-y:auto;padding:22px 22px 60px;border-left:6px solid var(--g)}
+#dlg h2{font-size:30px}
+#dlg ol{padding-left:22px}
+#dlg li{margin:8px 0}
+.obj{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.obj input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--g)}
+.tip{background:var(--lime);color:var(--g);border-radius:10px;padding:12px 14px;margin:12px 0;font-weight:500}
+.closex{float:right}
+.hrs{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.hrs input{width:90px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
+</style>
+<div id="dlg" class="hidden" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="pane" id="dlgPane"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+{
+const HASH='0dbeaa73cf5829cfea3df27c00bd33e096f8dd08babec24155cd8dad1491de7a';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EXN={P:'PF',T:'TRF4',B:'Bacen',C:'TCE-RS'};
+const WD=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const LIB=[
+ ['L1','Operating Systems: Three Easy Pieces','https://pages.cs.wisc.edu/~remzi/OSTEP/','Sistemas operacionais, memória, concorrência, RAID e sistemas de arquivos. Inglês.'],
+ ['L2','Dive into Systems','https://diveintosystems.org/','Arquitetura, representação de dados, C, Assembly, cache, multicore e GPU. Inglês.'],
+ ['L3','Computer Networks: A Systems Approach','https://book.systemsapproach.org/','Redes inteiras: Ethernet, IP, roteamento, TCP/UDP, aplicações e segurança de redes. Inglês.'],
+ ['L4','Database Design – 2nd Edition','https://opentextbc.ca/dbdesign01/','Modelos, ER, relacional, normalização e SQL. Inglês.'],
+ ['L5','Pense em Python','https://github.com/PenseAllen/PensePython2e','Python e lógica de programação. Português.'],
+ ['L6','Open Data Structures','https://opendatastructures.org/','Listas, pilhas, filas, árvores, hash, ordenação e grafos. Inglês.'],
+ ['L7','Crypto 101','https://www.crypto101.io/','Criptografia simétrica e assimétrica, hash, MAC, assinatura e TLS. Inglês.'],
+ ['L8','Cartilha de Segurança para Internet (CERT.br)','https://cartilha.cert.br/','Malware, golpes, ataques, senhas, criptografia básica, redes e celular. Português.'],
+ ['L9','Fundamentos de Engenharia Reversa (Mente Binária)','https://mentebinaria.gitbook.io/engenharia-reversa','Engenharia reversa, formato PE e depuração. Português.'],
+ ['L10','Aprendendo Assembly (Mente Binária)','https://mentebinaria.gitbook.io/assembly','Assembly x86. Português.'],
+ ['L11','Guia Foca GNU/Linux','https://www.guiafoca.org/','Linux: comandos, permissões, administração, logs e servidores. Português.'],
+ ['L12','NIST SP 800-86 (guia de forense)','https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-86.pdf','Processo forense, coleta, arquivos, SO, rede e aplicações. Inglês.'],
+ ['L13','Dive into Deep Learning','https://d2l.ai/','Machine learning, redes neurais, deep learning e PLN. Inglês.'],
+ ['L14','Documentação do SQLite','https://www.sqlite.org/fileformat.html','Formato do arquivo, WAL e transações (cai em perícia de celular).'],
+ ['L15','Manual de Redação da Presidência da República','https://www.gov.br/pt-br/servicos/consultar-o-manual-de-redacao-da-presidencia-da-republica','Redação oficial. Português.'],
+ ['L16','Legislação no Planalto','https://www4.planalto.gov.br/legislacao','CF, Código Penal, CPP, Leis 8.112, 14.133, 13.709, 12.965, 12.527, 4.320, LC 101 e outras.'],
+ ['L17','Provas antigas (Cebraspe e FCC)','https://www.cebraspe.org.br/concursos','Provas e gabaritos da PF 2025 e 2018, Bacen 2024 e TCE-RS 2025 na Cebraspe; TRF4 2025 no site da FCC.'],
+];
+const DIST={
+ P:[['Criminalística',18],['Segurança da Informação',14],['Banco de Dados',13],['Sistemas Operacionais',10],['Redes',9],['Português',8],['Programação',7],['Direitos Humanos',6],['Direito Administrativo',5],['Raciocínio Lógico',5],['Redação Oficial',4],['Noções de Informática',4],['Direito Constitucional',4],['Processo Penal',4],['Engenharia de Software',3],['Direito Penal',2],['Estruturas de Dados',2],['Arquitetura de Computadores',1],['Marco Civil',1]],
+ T:[['Português',10],['Engenharia de Software',9],['Programação (Java)',7],['Direito Administrativo',4],['Legislação CNJ e tribunais',3],['Segurança da Informação',3],['Pessoa com Deficiência',2],['Banco de Dados',2],['Redes',2],['BPM/BPMN',2],['Meio ambiente',2],['Outros',4]],
+ B:[['Português',25],['Engenharia de Software',24],['Infraestrutura em TI',17],['Ciência de Dados',14],['Lógica e Estatística',10],['Micro e Macroeconomia',10],['Segurança da Informação',7],['Direito Administrativo',5],['Banco de Dados',4],['Gestão em TI',4]],
+ C:[['Português (gerais)',20],['AFO (gerais)',15],['Direito Administrativo (gerais)',10],['Outros gerais',35],['Conhecimentos específicos de TI',100]],
+};
+const DISTN={P:'PF 2025 – Perito Área 3 (120 itens)',T:'TRF4 2025 – Análise de Sistemas (50 questões)',B:'Bacen 2024 – Analista de TI (120 itens)',C:'TCE-RS 2025 – Auditor de TI (180 itens; específicos sem divisão publicada)'};
+
+let D=null,T=[],DAYS=[],byDate={};
+let S={days:{},prev:0,hd:4};
+let db=null,uid=null,cur=null,charts={};
+
+// ---------- login ----------
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function isIn(){try{return localStorage.getItem('cic_auth')===HASH}catch(e){return sessionStorage.getItem('cic_auth')===HASH}}
+$('lform').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const h=await sha($('lu').value.trim().toLowerCase()+':'+$('lp').value);
+  if(h===HASH){try{localStorage.setItem('cic_auth',HASH)}catch(_){try{sessionStorage.setItem('cic_auth',HASH)}catch(__){}}$('lp').value='';enter()}
+  else $('lerr').textContent='Login ou senha incorretos.';
+});
+$('logout').onclick=()=>{try{localStorage.removeItem('cic_auth')}catch(e){}try{sessionStorage.removeItem('cic_auth')}catch(e){}location.hash='';location.reload()};
+
+// ---------- storage ----------
+function saveLocal(){try{localStorage.setItem('cic_state',JSON.stringify(S))}catch(e){}}
+function loadLocal(){try{const x=JSON.parse(localStorage.getItem('cic_state')||'null');if(x&&x.days)S=Object.assign(S,x)}catch(e){}}
+function dayState(ds){return S.days[ds]||{}}
+function setDay(ds,patch){
+  const v=Object.assign({},dayState(ds),patch);S.days[ds]=v;saveLocal();
+  if(db&&uid){db.doc('data/users/'+uid+'/d'+ds).set(v).then(()=>flag('Salvo na nuvem')).catch(()=>flag('Salvo neste aparelho'))}
+}
+function setCfg(){saveLocal();if(db&&uid)db.doc('data/users/'+uid+'/cfg').set({prev:S.prev,hd:S.hd}).catch(()=>{})}
+function flag(t){$('sync').textContent=t}
+async function connectDb(){
+  try{
+    if(!window.claude||!claude.use)return;
+    const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!d||!u)return;
+    const id=await u.id();if(!id)return;
+    db=d;uid=id;
+    const timer=setTimeout(()=>flag('Salvando neste aparelho'),10000);
+    db.collection('data/users/'+uid).onSnapshot(snap=>{
+      clearTimeout(timer);
+      if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;
+      let changed=false;
+      snap.docs.forEach(doc=>{
+        const key=doc.id||'';const v=doc.data()||{};
+        if(key==='cfg'){if(v.prev!=null)S.prev=v.prev;if(v.hd)S.hd=v.hd;changed=true}
+        else if(key.startsWith('d')){S.days[key.slice(1)]=Object.assign({},v);changed=true}
+      });
+      // envia para a nuvem o que só existe neste aparelho
+      if(!(snap.metadata&&snap.metadata.fromCache)){
+        const inCloud=new Set(snap.docs.map(x=>x.id));
+        Object.keys(S.days).forEach(ds=>{if(!inCloud.has('d'+ds))db.doc('data/users/'+uid+'/d'+ds).set(S.days[ds]).catch(()=>{})});
+      }
+      flag('Sincronizado entre aparelhos');
+      if(changed){saveLocal();render()}
+    },()=>flag('Salvando neste aparelho'));
+  }catch(e){flag('Salvando neste aparelho')}
+}
+
+// ---------- helpers ----------
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=s=>{const d=pd(s);return WD[d.getDay()]+', '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()};
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const isDone=ds=>!!dayState(ds).done;
+function blocksOf(day){
+  const out=[];
+  if(day.k==='c'){
+    out.push({key:'b',hr:'18h00–19h00',kind:'basica',tid:day.b});
+    if(day.s.length===1)out.push({key:'s0',hr:'19h00–21h00',kind:'esp',tid:day.s[0],dur:120});
+    else{out.push({key:'s0',hr:'19h00–20h00',kind:'esp',tid:day.s[0],dur:60});out.push({key:'s1',hr:'20h00–21h00',kind:'esp',tid:day.s[1],dur:60})}
+    out.push({key:'q',hr:'21h00–21h30',kind:'quest'});
+    out.push({key:'r',hr:'21h30–22h00',kind:'rev'});
+  }else if(day.k==='r'){
+    out.push({key:'rb',hr:'18h00–19h00',kind:'revb'});
+    out.push({key:'rv',hr:'19h00–21h00',kind:'revbloco'});
+    out.push({key:'q',hr:'21h00–22h00',kind:'simcurto'});
+  }else{
+    out.push({key:'x',hr:'18h00–22h00',kind:'livre',txt:day.x});
+  }
+  return out;
+}
+function blockTitle(day,b){
+  const t=b.tid!=null?T[b.tid]:null;
+  switch(b.kind){
+    case 'basica':return (day.b2?'Revisão: ':'')+t.t;
+    case 'esp':return t.t;
+    case 'quest':return 'Questões do assunto de hoje';
+    case 'rev':return 'Revisão espaçada e flashcards';
+    case 'revb':return 'Revisão das matérias básicas do bloco';
+    case 'revbloco':return 'Revisão dos assuntos de '+WD[pd(day.d).getDay()].toLowerCase()+' deste bloco';
+    case 'simcurto':return day.d&&pd(day.d).getDay()===5?'Simulado do bloco (60 itens)':'Questões dos assuntos revisados';
+    default:return b.txt||'';
+  }
+}
+function reviewTopics(ds){
+  // revisões em 1 dia de estudo, 7, 28 e 91 dias
+  const out=[];const i=DAYS.findIndex(x=>x.d===ds);
+  const prev=i>0?DAYS[i-1]:null;
+  const cands=[[prev&&prev.d,'1 dia'],[addDays(ds,-7),'7 dias'],[addDays(ds,-28),'30 dias'],[addDays(ds,-91),'90 dias']];
+  cands.forEach(([d,l])=>{const x=d&&byDate[d];if(x&&x.k==='c')x.s.forEach(t=>out.push([t,l]))});
+  return out;
+}
+function bancaFor(t){
+  const ce=t.p.some(x=>x!=='T'),fcc=t.p.includes('T');
+  if(ce&&fcc)return 'Cebraspe (certo/errado) e FCC';
+  return fcc?'FCC (múltipla escolha)':'Cebraspe (certo/errado)';
+}
+function readHow(t){
+  if(/resumo|questões/.test(t.l)&&!/^L\d/.test(t.l))return 'Não há livro gratuito completo para este tema. Use uma aula gratuita (YouTube) ou a documentação oficial, buscando por "'+t.t+'", e monte o seu próprio resumo a partir dos itens acima.';
+  return 'Leia '+t.l+' (veja a aba Biblioteca). Leia procurando as respostas dos itens acima; pule o que não serve para eles.';
+}
+
+// ---------- data / hours ----------
+function hoursOf(ds){const s=dayState(ds);if(s.h!=null&&s.h!=='')return Number(s.h)||0;return s.done?S.hd:0}
+function totalHours(){return S.prev+DAYS.reduce((a,d)=>a+hoursOf(d.d),0)}
+function topicDone(){const set=new Set();DAYS.forEach(d=>{if(isDone(d.d)&&d.k==='c'){set.add(d.b);d.s.forEach(x=>set.add(x))}});return set}
+function coverage(ex){const done=topicDone();const all=T.filter(t=>t.p.includes(ex));if(!all.length)return 0;return all.filter(t=>done.has(t.id)).length/all.length}
+function prob(ex,h,cov){const e=D.exams[ex];const he=h*(0.4+0.6*cov);return e.pmax/(1+Math.exp(-(he-e.h50)/e.s))}
+
+// ---------- render: hoje ----------
+function pickToday(){const t=todayStr();if(byDate[t])return t;const nx=DAYS.find(d=>d.d>=t);return nx?nx.d:DAYS[DAYS.length-1].d}
+function renderHoje(){
+  const day=byDate[cur];if(!day)return;
+  const st=dayState(cur);const t=todayStr();
+  const label=cur===t?'Hoje':(cur<t?'Dia passado':'Próximo dia de estudo');
+  const kindL={c:'Conteúdo',r:'Semana de revisão',s:'Semana de simulados',f:'Fim de ano'}[day.k];
+  $('hojeHead').innerHTML='<span class="tag">'+esc(label)+'</span><span class="tag">Semana '+day.w+' · '+kindL+'</span>'+(day.h?'<span class="tag c">Feriado: '+esc(day.h)+' (passe para o sábado)</span>':'')+'<h1>'+esc(fmt(cur))+'</h1>'+(t<D.start&&cur===D.start?'<p class="mut">O ciclo começa em '+esc(fmt(D.start))+'. Já dá para olhar o primeiro dia.</p>':'');
+  const marks=st.b||{};
+  $('hojeBlocks').innerHTML=blocksOf(day).map(b=>'<button class="blk'+(marks[b.key]?' done':'')+'" data-k="'+b.key+'"><span class="chk">'+(marks[b.key]?'✓':'')+'</span><span><span class="hr">'+b.hr+'</span><br><span class="bt">'+esc(blockTitle(day,b))+'</span>'+(b.tid!=null?'<br>'+(T[b.tid].p.includes('P')?'<span class="tag c">Cai na PF</span>':'<span class="tag" style="background:var(--line);color:var(--ink)">Complemento</span>')+T[b.tid].p.filter(x=>x!=='P').map(x=>'<span class="tag">'+EXN[x]+'</span>').join(''):'')+'</span></button>').join('');
+  $('hojeDone').textContent=st.done?'Dia concluído ✓ (toque para desfazer)':'Marcar o dia como concluído';
+  // stats
+  const h=totalHours();$('sHoras').textContent=h.toFixed(0);
+  const planned=DAYS.filter(d=>d.d<=t).length*S.hd;
+  $('sHorasN').textContent=S.prev?('Inclui '+S.prev+' h de antes do app. '):''+(planned?'Planejado até hoje: '+planned+' h':'');
+  const done=DAYS.filter(d=>isDone(d.d)).length;const pc=Math.round(done/DAYS.length*100);
+  $('sCiclo').textContent=pc+'%';$('sCicloBar').style.width=pc+'%';
+  const late=DAYS.filter(d=>d.d<t&&!isDone(d.d)&&d.k!=='f');
+  $('sAtraso').innerHTML=late.length?'<div class="warn">'+late.length+' dia(s) atrasado(s)</div><p class="note">Primeiro atrasado: '+esc(fmt(late[0].d))+'. Recupere no sábado, um dia por vez.</p><button class="btn alt" id="goLate">Ir para o primeiro atrasado</button>':'<div class="mut">Nenhum dia atrasado.</div>';
+  const gl=$('goLate');if(gl)gl.onclick=()=>{cur=late[0].d;renderHoje()};
+}
+$('hojeBlocks').addEventListener('click',e=>{const b=e.target.closest('.blk');if(b)openBlock(cur,b.dataset.k)});
+$('hojeDone').onclick=()=>{setDay(cur,{done:!isDone(cur)});render()};
+$('hojePrev').onclick=()=>{const i=DAYS.findIndex(d=>d.d===cur);if(i>0){cur=DAYS[i-1].d;renderHoje()}};
+$('hojeNext').onclick=()=>{const i=DAYS.findIndex(d=>d.d===cur);if(i<DAYS.length-1){cur=DAYS[i+1].d;renderHoje()}};
+$('hojeToday').onclick=()=>{cur=pickToday();renderHoje()};
+
+// ---------- detail ----------
+function openBlock(ds,key){
+  const day=byDate[ds];const b=blocksOf(day).find(x=>x.key===key);const st=dayState(ds);
+  const objs=(st.o||{});let html='<button class="btn alt closex" id="dlgX">Fechar</button><div class="mut">'+esc(fmt(ds))+' · '+b.hr+'</div><h2 id="dlgT">'+esc(blockTitle(day,b))+'</h2>';
+  if(b.tid!=null){
+    const t=T[b.tid];
+    html+='<p>'+t.p.map(x=>'<span class="tag">'+EXN[x]+'</span>').join('')+' <span class="mut">'+esc(D.areas[t.a])+'</span></p>';
+    if(!t.p.includes('P'))html+='<div class="tip" style="background:var(--card);color:var(--ink);border:1px solid var(--line)"><b>Complemento:</b> este assunto não cai na PF, só em '+t.p.map(x=>EXN[x]).join(', ')+'. Se o tempo apertar, faça só a leitura rápida e as questões, e use o resto do tempo para revisar assuntos da PF.</div>';
+    html+='<h3>No fim, tu precisas saber explicar</h3>'+t.o.map((o,i)=>{const k=b.tid+'_'+i;return '<label class="obj"><input type="checkbox" data-o="'+k+'"'+(objs[k]?' checked':'')+'><span>'+esc(o)+'</span></label>'}).join('');
+    if(t.d)html+='<div class="tip">'+esc(t.d)+'</div>';
+    const m=b.kind==='basica'?60:b.dur;
+    if(b.kind==='basica'){
+      html+='<h3>Passo a passo (1 hora)</h3><ol><li><b>5 min:</b> leia a lista acima.</li><li><b>30 min:</b> '+esc(day.b2?'releia o teu resumo deste assunto e refaça os itens de memória.':readHow(t))+'</li><li><b>20 min:</b> resolva 10 a 15 questões de '+esc(bancaFor(t))+' sobre o assunto.</li><li><b>5 min:</b> anote no caderno de erros o que errou e crie 3 a 5 flashcards.</li></ol>';
+    }else if(m===60){
+      html+='<h3>Passo a passo (1 hora)</h3><ol><li><b>2 min:</b> leia a lista acima.</li><li><b>35 min:</b> '+esc(readHow(t))+'</li><li><b>15 min:</b> feche o material e escreva um resumo de memória explicando cada item. Depois confira e corrija.</li><li><b>8 min:</b> crie 5 flashcards no Anki com o que esqueceu.</li></ol>';
+    }else{
+      html+='<h3>Passo a passo (2 horas)</h3><ol><li><b>19h00 (2 min):</b> leia a lista acima antes de abrir o material.</li><li><b>19h02–20h10:</b> '+esc(readHow(t))+'</li><li><b>20h10–20h40:</b> feche tudo e escreva meia página explicando cada item com as tuas palavras. Depois abra o material e corrija o que errou.</li><li><b>20h40–21h00:</b> crie de 5 a 10 flashcards no Anki com o que esqueceu ou errou.</li></ol>';
+    }
+    html+='<h3>Onde ler</h3><p>'+esc(t.l)+'</p>';
+  }else if(b.kind==='quest'){
+    const ts=day.s.map(i=>T[i]);
+    html+='<h3>Passo a passo (30 min)</h3><ol><li>Abra o TEC Concursos ou o QConcursos (as questões são gratuitas com limite diário).</li><li>Filtre pelo assunto e pela banca, de 2020 em diante:<ul>'+ts.map(t=>'<li><b>'+esc(t.t)+'</b>: '+esc(bancaFor(t))+'</li>').join('')+'</ul></li><li>Resolva pelo menos 20 itens. Na Cebraspe, se não tiver certeza, deixe em branco: um erro anula um acerto.</li><li>Cada erro vai para o caderno de erros com o motivo (não sabia, li errado, confundi conceitos).</li></ol>';
+  }else if(b.kind==='rev'){
+    const rv=reviewTopics(ds);
+    html+='<h3>Passo a passo (30 min)</h3><ol><li>Abra o Anki e faça todos os cartões que vencem hoje.</li><li>Revise os assuntos abaixo (revisão espaçada). Para cada um, explique de memória os itens e só depois confira:</li></ol>';
+    html+=rv.length?'<ul>'+rv.map(([i,l])=>'<li><b>'+esc(T[i].t)+'</b> <span class="mut">(estudado há '+l+')</span></li>').join('')+'</ul>':'<p class="mut">Ainda não há assuntos antigos para revisar hoje. Use o tempo nos flashcards.</p>';
+  }else if(b.kind==='revbloco'){
+    html+='<p>Semana sem conteúdo novo. Passe por cada assunto abaixo: explique os itens de memória, confira no teu resumo e faça 10 itens de questões dos que errar.</p><ul>'+day.rv.map(i=>'<li><b>'+esc(T[i].t)+'</b> <span class="mut">'+T[i].p.map(x=>EXN[x]).join(', ')+'</span></li>').join('')+'</ul>';
+  }else if(b.kind==='revb'){
+    html+='<p>Releia o teu caderno de erros das matérias básicas (Português, Direito, Raciocínio Lógico e legislação) e refaça as questões que errou neste bloco.</p>';
+  }else if(b.kind==='simcurto'){
+    html+=pd(ds).getDay()===5?'<ol><li>Monte um simulado de 60 itens com questões de todas as áreas do bloco.</li><li>Faça cronometrado (2h30).</li><li>Corrija e anote os erros.</li></ol>':'<p>Resolva 30 a 40 questões dos assuntos revisados hoje.</p>';
+  }else{
+    html+='<p>'+esc(b.txt)+'</p><p class="mut">Use as provas da aba Biblioteca (L17). Faça sempre cronometrado, como no dia da prova, e corrija no mesmo dia.</p>';
+  }
+  html+='<div class="hrs"><button class="btn" id="dlgMark">'+((st.b||{})[key]?'Desmarcar este bloco':'Marcar este bloco como feito')+'</button></div>';
+  html+='<div class="hrs"><label for="dlgH">Horas estudadas neste dia</label><input id="dlgH" type="number" min="0" max="16" step="0.5" value="'+(st.h!=null&&st.h!==''?esc(st.h):'')+'" placeholder="'+S.hd+'"></div>';
+  $('dlgPane').innerHTML=html;$('dlg').classList.remove('hidden');$('dlgX').focus();
+  $('dlgX').onclick=closeDlg;
+  $('dlgMark').onclick=()=>{const bm=Object.assign({},dayState(ds).b||{});bm[key]=!bm[key];const all=blocksOf(day).every(x=>bm[x.key]);setDay(ds,{b:bm,done:all?true:dayState(ds).done});closeDlg();render()};
+  $('dlgH').onchange=e=>{setDay(ds,{h:e.target.value===''?null:Number(e.target.value)});render()};
+  $('dlgPane').querySelectorAll('input[data-o]').forEach(i=>i.onchange=()=>{const o=Object.assign({},dayState(ds).o||{});o[i.dataset.o]=i.checked;setDay(ds,{o})});
+}
+function closeDlg(){$('dlg').classList.add('hidden')}
+$('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeDlg()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeDlg()});
+
+// ---------- ciclo ----------
+function renderCiclo(){
+  const q=$('fq').value.trim().toLowerCase(),p=$('fp').value,fs=$('fs').value;
+  const weeks={};DAYS.forEach(d=>{(weeks[d.w]=weeks[d.w]||[]).push(d)});
+  let html='';
+  Object.keys(weeks).forEach(w=>{
+    const ds=weeks[w].filter(d=>{
+      const tids=d.k==='c'?[d.b,...d.s]:(d.rv||[]);
+      if(q){const txt=(tids.map(i=>T[i].t).join(' ')+' '+(d.x||'')).toLowerCase();if(!txt.includes(q))return false}
+      if(p&&d.k==='c'&&!d.s.some(i=>T[i].p.includes(p)))return false;
+      if(p&&d.k!=='c')return false;
+      if(fs==='0'&&isDone(d.d))return false;if(fs==='1'&&!isDone(d.d))return false;return true});
+    if(!ds.length)return;
+    const k=weeks[w][0].k;const doneN=weeks[w].filter(d=>isDone(d.d)).length;
+    html+='<div class="wk card"><h3><span>Semana '+w+' · '+({c:'Conteúdo',r:'Revisão',s:'Simulados',f:'Fim de ano'}[k])+'</span><span class="mut" style="font-size:14px">'+doneN+'/5 · '+esc(fmt(weeks[w][0].d).split(', ')[1])+'</span></h3>'+ds.map(d=>{
+      const title=d.k==='c'?d.s.map(i=>T[i].t).join(' + '):(d.k==='r'?'Revisão do bloco':d.x);
+      return '<div class="drow"><input type="checkbox" aria-label="Concluído" data-d="'+d.d+'"'+(isDone(d.d)?' checked':'')+'><button data-open="'+d.d+'"><span class="dt">'+esc(fmt(d.d))+(d.h?' · feriado':'')+'</span><br><b>'+esc(title)+'</b>'+(d.k==='c'?'<br><span class="dt">18h: '+esc(T[d.b].t)+'</span>':'')+'</button></div>'}).join('')+'</div>';
+  });
+  $('cicloList').innerHTML=html||'<p class="mut">Nada encontrado.</p>';
+}
+['fq','fp','fs'].forEach(i=>$(i).addEventListener('input',renderCiclo));
+$('cicloList').addEventListener('change',e=>{const d=e.target.dataset.d;if(d){setDay(d,{done:e.target.checked});render()}});
+$('cicloList').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b){cur=b.dataset.open;location.hash='#hoje';route();renderHoje()}});
+
+// ---------- progresso ----------
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()||'#888'}
+const COL={T:'#2f9e44',C:'#1c7ed6',B:'#f08c00',P:'#ff6f59'};
+function mk(id,cfg){if(!window.Chart)return;if(charts[id])charts[id].destroy();charts[id]=new Chart($(id),cfg)}
+function renderProg(){
+  const h=totalHours();
+  $('probCards').innerHTML=Object.keys(D.exams).map(ex=>{const c=coverage(ex);const pr=prob(ex,h,c);return '<div class="card"><div class="mut">'+esc(D.exams[ex].n)+'</div><b>'+(pr*100).toFixed(0)+'%</b><div class="note">Conteúdo coberto: '+(c*100).toFixed(0)+'%</div><div class="bar" style="margin-top:8px"><i style="width:'+(c*100).toFixed(0)+'%;background:'+COL[ex]+'"></i></div></div>'}).join('');
+  const ink=css('--ink'),grid=css('--line');
+  const base={responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:ink}}},scales:{x:{ticks:{color:ink},grid:{color:grid}},y:{ticks:{color:ink},grid:{color:grid}}}};
+  const xs=[];for(let x=0;x<=3000;x+=100)xs.push(x);
+  const ds=Object.keys(D.exams).map(ex=>({label:D.exams[ex].n,data:xs.map(x=>({x,y:+(prob(ex,x,Math.min(1,x/1000))*100).toFixed(1)})),borderColor:COL[ex],pointRadius:0,borderWidth:2,tension:.3}));
+  Object.keys(D.exams).forEach(ex=>ds.push({label:D.exams[ex].n+' (agora)',data:[{x:h,y:+(prob(ex,h,coverage(ex))*100).toFixed(1)}],borderColor:COL[ex],backgroundColor:COL[ex],pointRadius:6,showLine:false}));
+  mk('cProb',{type:'line',data:{datasets:ds},options:Object.assign({},base,{plugins:{legend:{labels:{color:ink,filter:i=>!i.text.includes('(agora)')}}},scales:{x:{type:'linear',title:{display:true,text:'horas',color:ink},ticks:{color:ink},grid:{color:grid}},y:{min:0,max:60,title:{display:true,text:'% estimada',color:ink},ticks:{color:ink},grid:{color:grid}}}})});
+  // horas por semana
+  const wk={};DAYS.forEach(d=>{wk[d.w]=(wk[d.w]||0)+hoursOf(d.d)});
+  const t=todayStr();const lastW=(DAYS.find(d=>d.d>=t)||DAYS[DAYS.length-1]).w;
+  const ws=Object.keys(wk).filter(w=>+w<=Math.max(lastW,1));
+  mk('cWeek',{type:'bar',data:{labels:ws.map(w=>'S'+w),datasets:[{label:'Horas',data:ws.map(w=>wk[w]),backgroundColor:css('--acc')}]},options:base});
+  // acumulado
+  let acc=S.prev,pl=S.prev;const lab=[],a1=[],a2=[];
+  Object.keys(wk).forEach(w=>{acc+=wk[w];pl+=DAYS.filter(d=>d.w==w).length*S.hd;lab.push('S'+w);a1.push(+w<=lastW?acc:null);a2.push(pl)});
+  mk('cCum',{type:'line',data:{labels:lab,datasets:[{label:'Feito',data:a1,borderColor:css('--acc'),pointRadius:0,borderWidth:3},{label:'Planejado',data:a2,borderColor:'#888',borderDash:[6,4],pointRadius:0,borderWidth:2}]},options:base});
+  // áreas
+  const done=topicDone();
+  $('areaBars').innerHTML=Object.keys(D.areas).map(a=>{const all=T.filter(t=>t.a===a);const n=all.filter(t=>done.has(t.id)).length;const pc=all.length?Math.round(n/all.length*100):0;return '<div class="arow"><div>'+esc(D.areas[a])+'<div class="bar"><i style="width:'+pc+'%"></i></div></div><b>'+pc+'%</b></div>'}).join('');
+  renderRitmo();
+}
+function renderRitmo(){
+  const r=+$('ritmo').value;$('ritmoV').textContent=r+' h/semana';
+  const h=totalHours();const cov0={};Object.keys(D.exams).forEach(ex=>cov0[ex]=coverage(ex));
+  const marks=[[26,'em 6 meses'],[52,'em 1 ano'],[78,'em 18 meses']];
+  $('ritmoOut').innerHTML='<div class="grid">'+marks.map(([w,l])=>{const hh=h+r*w;return '<div class="card"><b>'+l+'</b> <span class="mut">('+hh.toFixed(0)+' h)</span>'+Object.keys(D.exams).map(ex=>{const c=Math.min(1,Math.max(cov0[ex],hh/1000));return '<div class="arow"><span>'+esc(D.exams[ex].n)+'</span><b>'+(prob(ex,hh,c)*100).toFixed(0)+'%</b></div>'}).join('')+'</div>'}).join('')+'</div>';
+}
+$('ritmo').addEventListener('input',renderRitmo);
+
+// ---------- provas / biblioteca ----------
+function renderProvas(){
+  const h=totalHours();
+  $('provasList').innerHTML=Object.keys(D.exams).map(ex=>{const e=D.exams[ex];const dist=DIST[ex];const mx=Math.max(...dist.map(x=>x[1]));const c=coverage(ex);
+    return '<div class="card"><h2 style="font-size:26px">'+esc(e.n)+'</h2><p><b>'+esc(e.c)+'</b><br><span class="mut">Banca: '+esc(e.b)+' · '+esc(e.sal)+'</span></p><p>'+esc(e.prova)+'</p><p class="mut">'+esc(DISTN[ex])+'</p>'+dist.map(([n,v])=>'<div class="arow"><div>'+esc(n)+'<div class="bar"><i style="width:'+(v/mx*100)+'%;background:'+COL[ex]+'"></i></div></div><b>'+v+'</b></div>').join('')+'<p style="margin-top:12px">Conteúdo coberto: <b>'+(c*100).toFixed(0)+'%</b> · chance estimada: <b>'+(prob(ex,h,c)*100).toFixed(0)+'%</b></p></div>'}).join('');
+}
+function renderLib(){$('libList').innerHTML=LIB.map(([c,n,u,d])=>'<div class="card"><span class="tag">'+c+'</span><h3>'+esc(n)+'</h3><p class="mut">'+esc(d)+'</p><a href="'+u+'" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">Abrir</a></div>').join('')}
+
+// ---------- ajustes ----------
+function renderAj(){$('aPrev').value=S.prev;$('aHd').value=S.hd;$('bkTxt').value=JSON.stringify(S)}
+$('aPrev').onchange=e=>{S.prev=Math.max(0,+e.target.value||0);setCfg();render()};
+$('aHd').onchange=e=>{S.hd=Math.min(12,Math.max(1,+e.target.value||4));setCfg();render()};
+$('bkCopy').onclick=async()=>{$('bkTxt').value=JSON.stringify(S);try{await navigator.clipboard.writeText($('bkTxt').value);$('bkMsg').textContent='Copiado.'}catch(e){$('bkTxt').select();$('bkMsg').textContent='Selecionei o texto: copie com Ctrl+C ou segurando o dedo.'}};
+$('bkLoad').onclick=()=>{try{const x=JSON.parse($('bkTxt').value);if(!x.days)throw 0;S=Object.assign({days:{},prev:0,hd:4},x);saveLocal();setCfg();Object.keys(S.days).forEach(ds=>setDay(ds,{}));$('bkMsg').textContent='Restaurado.';render()}catch(e){$('bkMsg').textContent='Texto inválido.'}};
+
+// ---------- routing ----------
+const VIEWS=['hoje','ciclo','progresso','provas','biblioteca','ajustes'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'hoje';VIEWS.forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));renderView(v)}
+function renderView(v){if(!D)return;({hoje:renderHoje,ciclo:renderCiclo,progresso:renderProg,provas:renderProvas,biblioteca:renderLib,ajustes:renderAj})[v]()}
+function render(){route()}
+addEventListener('hashchange',route);
+
+async function enter(){
+  $('login').classList.add('hidden');$('app').classList.remove('hidden');
+  loadLocal();
+  if(!D){
+    try{const r=await fetch('data.json');D=await r.json()}catch(e){$('hojeHead').innerHTML='<p class="warn">Não consegui carregar o ciclo. Recarregue a página.</p>';return}
+    T=D.topics;DAYS=D.days;DAYS.forEach(d=>byDate[d.d]=d);
+  }
+  cur=pickToday();render();connectDb();
+}
+if(isIn())enter();
+}
+</script>
+</body>
+</html>
