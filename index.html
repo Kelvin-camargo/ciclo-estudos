@@ -397,7 +397,7 @@ function bancaFor(t){
 }
 function readHow(t){
   const n=(t.r||[]).length;
-  return 'Leia as '+(n>1?n+' fontes':'fonte')+' de "Onde ler" (abaixo), na ordem, exatamente nas partes indicadas. Leia procurando a resposta de cada item da lista acima; pule o que não serve para eles. Sublinhe no app os trechos importantes.';
+  return 'Abra '+(n>1?'as '+n+' leituras':'a leitura')+' de "Onde ler" (logo abaixo), na ordem. Cada link já abre direto na parte certa. Enquanto lê, procure a explicação de cada item de "No fim, tu precisas saber explicar" e sublinhe aqui no app o que for importante.';
 }
 function rurl(x){
   if(!x)return '';
@@ -470,13 +470,13 @@ function openBlock(ds,key){
     if(t.d)html+='<div class="tip">'+esc(t.d)+'</div>';
     const m=b.kind==='basica'?60:b.dur;
     if(b.kind==='basica'){
-      html+='<h3>Passo a passo (1 hora)</h3><ol><li><b>5 min:</b> leia a lista acima.</li><li><b>30 min:</b> '+esc(day.b2?'releia o teu resumo deste assunto e refaça os itens de memória.':readHow(t))+'</li><li><b>20 min:</b> resolva 10 a 15 questões de '+esc(bancaFor(t))+' sobre o assunto.</li><li><b>5 min:</b> anote no caderno de erros o que errou e crie 3 a 5 flashcards.</li></ol>';
+      html+='<h3>Passo a passo (1 hora)</h3><ol><li><b>35 min:</b> '+esc(day.b2?'releia o teu resumo deste assunto e refaça os itens de memória.':readHow(t))+'</li><li><b>20 min:</b> resolva 10 a 15 questões de '+esc(bancaFor(t))+' sobre o assunto.</li><li><b>5 min:</b> anote no caderno de erros o que errou e crie 3 a 5 flashcards.</li></ol>';
     }else if(m===60){
-      html+='<h3>Passo a passo (1 hora)</h3><ol><li><b>2 min:</b> leia a lista acima.</li><li><b>35 min:</b> '+esc(readHow(t))+'</li><li><b>15 min:</b> feche o material e escreva um resumo de memória explicando cada item. Depois confira e corrija.</li><li><b>8 min:</b> crie 5 flashcards no Anki com o que esqueceu.</li></ol>';
+      html+='<h3>Passo a passo (1 hora)</h3><ol><li><b>40 min:</b> '+esc(readHow(t))+'</li><li><b>12 min:</b> feche o material e escreva um resumo de memória explicando cada item. Depois confira e corrija.</li><li><b>8 min:</b> crie 5 flashcards no Anki com o que esqueceu.</li></ol>';
     }else{
-      html+='<h3>Passo a passo (2 horas)</h3><ol><li><b>19h00 (2 min):</b> leia a lista acima antes de abrir o material.</li><li><b>19h02–20h10:</b> '+esc(readHow(t))+'</li><li><b>20h10–20h40:</b> feche tudo e escreva meia página explicando cada item com as tuas palavras. Depois abra o material e corrija o que errou.</li><li><b>20h40–21h00:</b> crie de 5 a 10 flashcards no Anki com o que esqueceu ou errou.</li></ol>';
+      html+='<h3>Passo a passo (2 horas)</h3><ol><li><b>19h00–20h10:</b> '+esc(readHow(t))+'</li><li><b>20h10–20h40:</b> feche tudo e escreva meia página explicando cada item com as tuas palavras. Depois abra o material e corrija o que errou.</li><li><b>20h40–21h00:</b> crie de 5 a 10 flashcards no Anki com o que esqueceu ou errou.</li></ol>';
     }
-    html+='<h3>Onde ler</h3><p class="note">Toque no nome para abrir. Embaixo de cada fonte tu podes sublinhar trechos (copie e cole o trecho) e deixar uma anotação.</p>';
+    html+='<h3>Onde ler</h3><p class="note">Toque no nome: abre direto na parte a ler. Embaixo de cada leitura dá para sublinhar trechos (copie e cole aqui) e anotar.</p>';
     html+=(t.r||[]).map((r,i)=>{const k=b.tid+'_'+i;const v=S.rn[k]||{};const url=rurl(r[1]);
       return '<div class="rd" data-rk="'+k+'"><b>'+(i+1)+'.</b> '+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(r[0])+' ↗</a>':'<b>'+esc(r[0])+'</b>')+'<div class="w">'+esc(r[2])+'</div>'
        +'<div class="hls">'+(v.h||[]).map((h,j)=>'<div class="hl"><mark>'+esc(h)+'</mark><button data-delh="'+j+'" aria-label="Apagar trecho">×</button></div>').join('')+'</div>'
@@ -597,7 +597,7 @@ function renderLib(){$('libList').innerHTML=LIB.map(([c,n,u,d])=>'<div class="ca
 const DDG=q=>'https://duckduckgo.com/?q='+encodeURIComponent('\\ '+q);
 const PV=[
  {id:'pf25',ex:'P',ano:2025,banca:'Cebraspe',cargo:'Perito Criminal Federal – Área 3 (Informática Forense)',tipo:'CE',n:120,min:270,obs:'Itens 1 a 50: conhecimentos básicos (caderno de básicos de Perito). Itens 51 a 120: específicos da Área 3. Mais a discursiva de 30 linhas.',
-  l:[['Caderno da Área 3','https://arquivos.qconcursos.com/prova/arquivo_prova/135118/cespe-cebraspe-2025-policia-federal-perito-criminal-federal-area-3-informatica-forense-prova.pdf'],['Cadernos oficiais (básicos de Perito)','https://www.gov.br/pf/pt-br/acesso-a-informacao/servidores/concursos/provas-e-gabaritos-de-concursos-anteriores/concurso-carreira-policial-2025/provas-objetivas/cadernos-de-prova'],['Gabarito dos básicos','https://cdn.cebraspe.org.br/concursos/pf_25/arquivos/5A49198A6084706823226C79C28FFDBB1129FD5D938C9919AD9C1FC97E54701A.pdf'],['Gabarito da Área 3',DDG('gabarito oficial definitivo PF 2025 perito criminal federal área 3 informática forense cebraspe')],['Discursiva: padrão de resposta','https://cdn.cebraspe.org.br/concursos/PF_25/arquivos/D2D4C6C3DCB37954F7268220891582B67F81A41042156DFD8140D313792EAD8D.pdf']]},
+  l:[['Caderno da Área 3','https://arquivos.qconcursos.com/prova/arquivo_prova/135118/cespe-cebraspe-2025-policia-federal-perito-criminal-federal-area-3-informatica-forense-prova.pdf'],['Caderno de básicos (itens 1 a 50)','https://cdn.cebraspe.org.br/concursos/pf_25/arquivos/106_PF_CB1_01.pdf'],['Gabarito dos básicos','https://cdn.cebraspe.org.br/concursos/pf_25/arquivos/5A49198A6084706823226C79C28FFDBB1129FD5D938C9919AD9C1FC97E54701A.pdf'],['Gabarito da Área 3',DDG('gabarito oficial definitivo PF 2025 perito criminal federal área 3 informática forense cebraspe')],['Discursiva: padrão de resposta','https://cdn.cebraspe.org.br/concursos/PF_25/arquivos/D2D4C6C3DCB37954F7268220891582B67F81A41042156DFD8140D313792EAD8D.pdf']]},
  {id:'pf18',ex:'P',ano:2018,banca:'Cebraspe',cargo:'Perito Criminal Federal – Área 3 (Informática)',tipo:'CE',n:120,min:270,obs:'Mesma banca e mesma área: é o melhor treino depois da de 2025.',
   l:[['Prova completa','https://apcf.org.br/wp-content/uploads/2022/02/perito_criminal_federal_area_3_informatica.pdf'],['Gabarito',DDG('gabarito definitivo PF 2018 perito criminal federal área 3 cespe')],['Questões comentadas (específicos)','https://www.estrategiaconcursos.com.br/blog/?p=141884']]},
  {id:'pf13',ex:'P',ano:2013,banca:'Cespe',cargo:'Perito Criminal Federal – Área 3 (Informática)',tipo:'CE',n:120,min:270,obs:'Prova mais antiga: o estilo é o mesmo, mas alguns temas mudaram.',
