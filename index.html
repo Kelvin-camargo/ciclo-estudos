@@ -36,7 +36,7 @@ button{cursor:pointer}
 <section id="login">
   <form id="lform" autocomplete="on">
     <h1>Ciclo de estudos</h1>
-    <p>Foco: Perito Criminal Federal (PF) · também TRF4, Bacen e TCE-RS</p>
+    <p>Foco: TRF4 · Analista Judiciário – Análise de Sistemas de Informação</p>
     <label for="lu">Login</label><input id="lu" name="username" autocomplete="username" required>
     <label for="lp">Senha</label><input id="lp" name="password" type="password" autocomplete="current-password" required>
     <button type="submit">Entrar</button>
@@ -68,7 +68,7 @@ main.wrap{padding-top:24px;padding-bottom:64px}
 </style>
 <header>
   <div class="wrap">
-    <div class="top"><b>Ciclo de estudos · foco PF</b><span id="sync">Salvando neste aparelho</span></div>
+    <div class="top"><b>Ciclo de estudos · foco TRF4</b><span id="sync">Salvando neste aparelho</span></div>
     <nav id="nav">
       <a href="#hoje">Hoje</a><a href="#ciclo">Ciclo completo</a><a href="#progresso">Progresso e chances</a><a href="#provas">As provas</a><a href="#anteriores">Provas anteriores</a><a href="#biblioteca">Biblioteca</a><a href="#ajustes">Ajustes</a>
     </nav>
@@ -129,7 +129,7 @@ main.wrap{padding-top:24px;padding-bottom:64px}
   <p class="mut">Jan a mar: base · abr a jun: aprofundamento · jul a set: temas avançados · out a nov: últimos temas · nov a dez: simulados. A última semana de cada bloco é só de revisão.</p>
   <div class="filters">
     <input type="search" id="fq" placeholder="Buscar assunto (ex.: OAuth, RAID, crase)">
-    <select id="fp"><option value="">Todas as provas</option><option value="P">Só o que cai na PF</option><option value="T">TRF4</option><option value="B">Bacen</option><option value="C">TCE-RS</option></select>
+    <select id="fp"><option value="">Todas as provas</option><option value="T">Só o que cai no TRF4</option><option value="P">PF</option><option value="B">Bacen</option><option value="C">TCE-RS</option></select>
     <select id="fs"><option value="">Todos</option><option value="0">Pendentes</option><option value="1">Concluídos</option></select>
   </div>
   <div id="cicloList"></div>
@@ -144,7 +144,7 @@ main.wrap{padding-top:24px;padding-bottom:64px}
 </style>
 <section id="v-progresso" class="hidden">
   <h1 style="font-size:36px" id="progTitle">Progresso e chances</h1>
-  <p><span class="tag c">Foco principal: PF</span></p>
+  <p><span class="tag c">Foco: TRF4 – Análise de Sistemas de Informação (FCC)</span></p>
   <p class="mut">A chance é uma estimativa feita a partir das tuas horas e do quanto do conteúdo de cada prova tu já cobriu. Não é previsão oficial: serve para ver a tendência.</p>
   <div class="prob" id="probCards"></div>
   <div class="charts" style="margin-top:16px">
@@ -289,7 +289,7 @@ const DIST={
 };
 const DISTN={P:'PF 2025 – Perito Área 3 (120 itens)',T:'TRF4 2025 – Análise de Sistemas (50 questões)',B:'Bacen 2024 – Analista de TI (120 itens)',C:'TCE-RS 2025 – Auditor de TI (180 itens; específicos sem divisão publicada)'};
 
-let D=null,T=[],DAYS=[],byDate={};
+let D=null,T=[],DAYS=[],byDate={};const CASE_ID=272;
 let S={days:{},prev:0,hd:4,nt:{},rn:{},pv:{}};
 let db=null,uid=null,cur=null,charts={};
 
@@ -378,7 +378,7 @@ function blockTitle(day,b){
     case 'rev':return 'Revisão espaçada e flashcards';
     case 'revb':return 'Revisão das matérias básicas do bloco';
     case 'revbloco':return 'Revisão dos assuntos de '+WD[pd(day.d).getDay()].toLowerCase()+' deste bloco';
-    case 'simcurto':return day.d&&pd(day.d).getDay()===5?'Simulado do bloco (60 itens)':'Questões dos assuntos revisados';
+    case 'simcurto':return day.d&&pd(day.d).getDay()===5?'Simulado do bloco (30 questões FCC)':'Questões dos assuntos revisados';
     default:return b.txt||'';
   }
 }
@@ -390,10 +390,21 @@ function reviewTopics(ds){
   cands.forEach(([d,l])=>{const x=d&&byDate[d];if(x&&x.k==='c')x.s.forEach(t=>out.push([t,l]))});
   return out;
 }
-function bancaFor(t){
-  const ce=t.p.some(x=>x!=='T'),fcc=t.p.includes('T');
-  if(ce&&fcc)return 'Cebraspe (certo/errado) e FCC';
-  return fcc?'FCC (múltipla escolha)':'Cebraspe (certo/errado)';
+function bancaFor(t){return 'FCC (múltipla escolha)'}
+function stepsFor(day,b,t){
+  const ph=day.ph||2,m=b.kind==='basica'?60:b.dur,L=a=>'<ol>'+a.map(x=>'<li><b>'+x[0]+':</b> '+esc(x[1])+'</li>').join('')+'</ol>';
+  const ttl=h=>'<h3>Passo a passo ('+h+')</h3>';
+  if(b.kind==='basica'&&t.id===CASE_ID)return ttl('1 hora · estudo de caso')+L([['5 min','Releia as regras: uma questão prática, no máximo 20 linhas, nota mínima 6. Passar de 20 linhas tira pontos e fugir do tema zera.'],['40 min','Escolha um assunto de TI estudado nesta semana e escreva à mão, cronometrando, um estudo de caso: situação do tribunal, diagnóstico, solução técnica justificada, riscos e conclusão. Para um enunciado pronto, use a discursiva da prova do TRF4 2025 (aba Provas anteriores).'],['15 min','Corrija: respondeu exatamente o que foi pedido? Usou os termos técnicos certos? Coube em 20 linhas? Anote aqui o que melhorar na próxima.']]);
+  if(b.kind==='basica'){
+    if(ph===1)return ttl('1 hora · visão geral')+L([['30 min','Leitura rápida. '+readHow(t)+' Agora é só para conhecer o assunto: leia títulos, definições e exemplos, sem parar nos detalhes.'],['20 min','Resolva 10 questões FCC do assunto só para ver como cai. Errar agora é normal.'],['10 min','Escreva em 5 linhas o que entendeu e marque os itens que ficaram nebulosos.']]);
+    if(ph>=3)return ttl('1 hora')+L([['20 min','Resolva 15 questões FCC do assunto antes de ler qualquer coisa.'],['30 min','Leia em "Onde ler" só a parte dos itens que errou ou chutou.'],['10 min','Anote os erros no caderno de erros e crie flashcards.']]);
+    return ttl('1 hora')+L([['35 min',day.b2?'Releia o teu resumo deste assunto e refaça os itens de memória.':readHow(t)],['20 min','Resolva 10 a 15 questões FCC sobre o assunto.'],['5 min','Anote no caderno de erros o que errou e crie 3 a 5 flashcards.']]);
+  }
+  if(ph===1)return ttl('1 hora · visão geral')+L([['35 min','Leitura rápida. '+readHow(t)+' Agora o objetivo é ter o mapa do assunto: leia títulos, definições, figuras e exemplos, sem se prender a detalhes. O aprofundamento vem na fase 2.'],['15 min','Faça 5 a 10 questões FCC só para ver como o assunto cai. Errar agora é normal.'],['10 min','Escreva um mapa de 5 linhas com o que entendeu e marque nos itens de "No fim, tu precisas saber explicar" os que ficaram nebulosos.']]);
+  if(ph===3)return ttl('1 hora · consolidação')+L([['20 min','Resolva 15 questões FCC do assunto antes de ler qualquer coisa.'],['30 min','Leia em "Onde ler" só a parte dos itens que errou ou chutou, e complete o teu resumo.'],['10 min','Anote os erros no caderno de erros e crie flashcards do que errou.']]);
+  if(ph===4)return ttl('1 hora · reta final')+L([['40 min','Resolva 20 a 25 questões FCC do assunto, cronometrando cerca de 1,5 min por questão.'],['15 min','Revise o teu resumo e a teoria só dos erros.'],['5 min','Flashcards dos erros.']]);
+  if(m===60)return ttl('1 hora')+L([['40 min',readHow(t)],['12 min','Feche o material e escreva um resumo de memória explicando cada item. Depois confira e corrija.'],['8 min','Crie 5 flashcards no Anki com o que esqueceu.']]);
+  return ttl('2 horas · aprofundamento')+L([['19h00–20h10',readHow(t)+' Agora é a leitura completa: entenda cada detalhe dos itens.'],['20h10–20h40','Feche tudo e escreva meia página explicando cada item com as tuas palavras. Depois abra o material e corrija o que errou.'],['20h40–21h00','Crie de 5 a 10 flashcards no Anki com o que esqueceu ou errou.']]);
 }
 function readHow(t){
   const n=(t.r||[]).length;
@@ -407,7 +418,7 @@ function rurl(x){
   if(x.startsWith('law:'))return (D.law||{})[x.slice(4)]||'https://www4.planalto.gov.br/legislacao';
   return x;
 }
-const qUrl=t=>'https://www.google.com/search?q='+encodeURIComponent('questões '+(t.p.some(x=>x!=='T')?'cebraspe':'fcc')+' "'+t.t.replace(/^[A-Za-zÀ-ú]+: /,'').replace(/ \(parte \d\)/,'')+'" qconcursos');
+const qUrl=t=>'https://www.google.com/search?q='+encodeURIComponent('questões '+'fcc'+' "'+t.t.replace(/^[A-Za-zÀ-ú]+: /,'').replace(/ \(parte \d\)/,'')+'" qconcursos');
 function noteKey(ds,b){return b.tid!=null?'t'+b.tid:'b'+ds+b.key}
 function topicNotes(tid){
   const n=(S.nt['t'+tid]||'').trim();let h=0,rn=0;
@@ -438,9 +449,9 @@ function renderHoje(){
   const st=dayState(cur);const t=todayStr();
   const label=cur===t?'Hoje':(cur<t?'Dia passado':'Próximo dia de estudo');
   const kindL={c:'Conteúdo',r:'Semana de revisão',s:'Semana de simulados',f:'Fim de ano'}[day.k];
-  $('hojeHead').innerHTML='<span class="tag">'+esc(label)+'</span><span class="tag">Semana '+day.w+' · '+kindL+'</span>'+(day.h?'<span class="tag c">Feriado: '+esc(day.h)+' (passe para o sábado)</span>':'')+'<h1>'+esc(fmt(cur))+'</h1>'+(t<D.start&&cur===D.start?'<p class="mut">O ciclo começa em '+esc(fmt(D.start))+'. Já dá para olhar o primeiro dia.</p>':'');
+  $('hojeHead').innerHTML='<span class="tag">'+esc(label)+'</span><span class="tag">Semana '+day.w+' · '+kindL+'</span>'+(day.ph?'<span class="tag c">Fase '+day.ph+': '+esc((D.phases||{})[day.ph]||'')+'</span>':'')+(day.h?'<span class="tag c">Feriado: '+esc(day.h)+' (passe para o sábado)</span>':'')+'<h1>'+esc(fmt(cur))+'</h1>'+(t<D.start&&cur===D.start?'<p class="mut">O ciclo começa em '+esc(fmt(D.start))+'. Já dá para olhar o primeiro dia.</p>':'');
   const marks=st.b||{};
-  $('hojeBlocks').innerHTML=blocksOf(day).map(b=>'<button class="blk'+(marks[b.key]?' done':'')+'" data-k="'+b.key+'"><span class="chk">'+(marks[b.key]?'✓':'')+'</span><span><span class="hr">'+b.hr+'</span><br><span class="bt">'+esc(blockTitle(day,b))+'</span>'+(b.tid!=null?'<br>'+(T[b.tid].p.includes('P')?'<span class="tag c">Cai na PF</span>':'<span class="tag" style="background:var(--line);color:var(--ink)">Complemento</span>')+T[b.tid].p.filter(x=>x!=='P').map(x=>'<span class="tag">'+EXN[x]+'</span>').join(''):'')+noteBadge(blockNotes(cur,b))+'</span></button>').join('');
+  $('hojeBlocks').innerHTML=blocksOf(day).map(b=>'<button class="blk'+(marks[b.key]?' done':'')+'" data-k="'+b.key+'"><span class="chk">'+(marks[b.key]?'✓':'')+'</span><span><span class="hr">'+b.hr+'</span><br><span class="bt">'+esc(blockTitle(day,b))+'</span>'+(b.tid!=null?'<br>'+(T[b.tid].p.includes('T')?'<span class="tag c">Cai no TRF4</span>':'<span class="tag" style="background:var(--line);color:var(--ink)">Complemento</span>'):'')+noteBadge(blockNotes(cur,b))+'</span></button>').join('');
   $('hojeDone').textContent=st.done?'Dia concluído ✓ (toque para desfazer)':'Marcar o dia como concluído';
   // stats
   const h=totalHours();$('sHoras').textContent=h.toFixed(0);
@@ -465,27 +476,20 @@ function openBlock(ds,key){
   if(b.tid!=null){
     const t=T[b.tid];
     html+='<p>'+t.p.map(x=>'<span class="tag">'+EXN[x]+'</span>').join('')+' <span class="mut">'+esc(D.areas[t.a])+'</span></p>';
-    if(!t.p.includes('P'))html+='<div class="tip" style="background:var(--card);color:var(--ink);border:1px solid var(--line)"><b>Complemento:</b> este assunto não cai na PF, só em '+t.p.map(x=>EXN[x]).join(', ')+'. Se o tempo apertar, faça só a leitura rápida e as questões, e use o resto do tempo para revisar assuntos da PF.</div>';
+    if(!t.p.includes('T'))html+='<div class="tip" style="background:var(--card);color:var(--ink);border:1px solid var(--line)"><b>Complemento:</b> este assunto não está no edital do TRF4. Se o tempo apertar, faça só a leitura rápida.</div>';
     html+='<h3>No fim, tu precisas saber explicar</h3>'+t.o.map((o,i)=>{const k=b.tid+'_'+i;return '<label class="obj"><input type="checkbox" data-o="'+k+'"'+(objs[k]?' checked':'')+'><span>'+esc(o)+'</span></label>'}).join('');
     if(t.d)html+='<div class="tip">'+esc(t.d)+'</div>';
-    const m=b.kind==='basica'?60:b.dur;
-    if(b.kind==='basica'){
-      html+='<h3>Passo a passo (1 hora)</h3><ol><li><b>35 min:</b> '+esc(day.b2?'releia o teu resumo deste assunto e refaça os itens de memória.':readHow(t))+'</li><li><b>20 min:</b> resolva 10 a 15 questões de '+esc(bancaFor(t))+' sobre o assunto.</li><li><b>5 min:</b> anote no caderno de erros o que errou e crie 3 a 5 flashcards.</li></ol>';
-    }else if(m===60){
-      html+='<h3>Passo a passo (1 hora)</h3><ol><li><b>40 min:</b> '+esc(readHow(t))+'</li><li><b>12 min:</b> feche o material e escreva um resumo de memória explicando cada item. Depois confira e corrija.</li><li><b>8 min:</b> crie 5 flashcards no Anki com o que esqueceu.</li></ol>';
-    }else{
-      html+='<h3>Passo a passo (2 horas)</h3><ol><li><b>19h00–20h10:</b> '+esc(readHow(t))+'</li><li><b>20h10–20h40:</b> feche tudo e escreva meia página explicando cada item com as tuas palavras. Depois abra o material e corrija o que errou.</li><li><b>20h40–21h00:</b> crie de 5 a 10 flashcards no Anki com o que esqueceu ou errou.</li></ol>';
-    }
+    html+=stepsFor(day,b,t);
     html+='<h3>Onde ler</h3><p class="note">Toque no nome: abre direto na parte a ler. Embaixo de cada leitura dá para sublinhar trechos (copie e cole aqui) e anotar.</p>';
     html+=(t.r||[]).map((r,i)=>{const k=b.tid+'_'+i;const v=S.rn[k]||{};const url=rurl(r[1]);
       return '<div class="rd" data-rk="'+k+'"><b>'+(i+1)+'.</b> '+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(r[0])+' ↗</a>':'<b>'+esc(r[0])+'</b>')+'<div class="w">'+esc(r[2])+'</div>'
        +'<div class="hls">'+(v.h||[]).map((h,j)=>'<div class="hl"><mark>'+esc(h)+'</mark><button data-delh="'+j+'" aria-label="Apagar trecho">×</button></div>').join('')+'</div>'
        +'<details'+((v.h||[]).length||(v.n||'')?' open':'')+'><summary>Sublinhar trecho e anotar</summary><div class="nrow"><input placeholder="Cole aqui o trecho que quer sublinhar" aria-label="Trecho para sublinhar"><button class="btn lime" data-addh>Sublinhar</button></div>'
        +'<textarea class="ntxt" data-rn placeholder="Anotação sobre esta leitura" aria-label="Anotação sobre esta leitura">'+esc(v.n||'')+'</textarea></details></div>'}).join('');
-    html+='<div class="rd"><b>Questões para treinar:</b> <a href="'+esc(qUrl(t))+'" target="_blank" rel="noopener">busca pronta de questões '+esc(bancaFor(t))+' ↗</a>'+(t.p.includes('P')?'<div class="w">E veja como o assunto caiu na PF: aba <a href="#anteriores" data-goprov>Provas anteriores</a>.</div>':'')+'</div>';
+    html+='<div class="rd"><b>Questões para treinar:</b> <a href="'+esc(qUrl(t))+'" target="_blank" rel="noopener">busca pronta de questões '+esc(bancaFor(t))+' ↗</a>'+'<div class="w">E veja como o assunto caiu no TRF4: aba <a href="#anteriores" data-goprov>Provas anteriores</a>.</div>'+'</div>';
   }else if(b.kind==='quest'){
     const ts=day.s.map(i=>T[i]);
-    html+='<h3>Passo a passo (30 min)</h3><ol><li>Abra o TEC Concursos ou o QConcursos (as questões são gratuitas com limite diário).</li><li>Filtre pelo assunto e pela banca, de 2020 em diante:<ul>'+ts.map(t=>'<li><b>'+esc(t.t)+'</b>: '+esc(bancaFor(t))+'</li>').join('')+'</ul></li><li>Resolva pelo menos 20 itens. Na Cebraspe, se não tiver certeza, deixe em branco: um erro anula um acerto.</li><li>Cada erro vai para o caderno de erros com o motivo (não sabia, li errado, confundi conceitos).</li></ol>';
+    html+='<h3>Passo a passo (30 min)</h3><ol><li>Abra o TEC Concursos ou o QConcursos (as questões são gratuitas com limite diário).</li><li>Filtre pelo assunto e pela banca, de 2020 em diante:<ul>'+ts.map(t=>'<li><b>'+esc(t.t)+'</b>: '+esc(bancaFor(t))+'</li>').join('')+'</ul></li><li>Resolva pelo menos 15 questões. Na FCC errar não desconta: nunca deixe questão em branco.</li><li>Cada erro vai para o caderno de erros com o motivo (não sabia, li errado, confundi conceitos).</li></ol>';
   }else if(b.kind==='rev'){
     const rv=reviewTopics(ds);
     html+='<h3>Passo a passo (30 min)</h3><ol><li>Abra o Anki e faça todos os cartões que vencem hoje.</li><li>Revise os assuntos abaixo (revisão espaçada). Para cada um, explique de memória os itens e só depois confira:</li></ol>';
@@ -493,9 +497,9 @@ function openBlock(ds,key){
   }else if(b.kind==='revbloco'){
     html+='<p>Semana sem conteúdo novo. Passe por cada assunto abaixo: explique os itens de memória, confira no teu resumo e faça 10 itens de questões dos que errar.</p><ul>'+day.rv.map(i=>'<li><b>'+esc(T[i].t)+'</b> <span class="mut">'+T[i].p.map(x=>EXN[x]).join(', ')+'</span></li>').join('')+'</ul>';
   }else if(b.kind==='revb'){
-    html+='<p>Releia o teu caderno de erros das matérias básicas (Português, Direito, Raciocínio Lógico e legislação) e refaça as questões que errou neste bloco.</p>';
+    html+='<p>Releia o teu caderno de erros das matérias gerais (Português, Direito Administrativo, pessoas com deficiência, IA e inovação e sustentabilidade) e refaça as questões que errou neste bloco.</p>';
   }else if(b.kind==='simcurto'){
-    html+=pd(ds).getDay()===5?'<ol><li>Monte um simulado de 60 itens com questões de todas as áreas do bloco.</li><li>Faça cronometrado (2h30).</li><li>Corrija e anote os erros.</li></ol>':'<p>Resolva 30 a 40 questões dos assuntos revisados hoje.</p>';
+    html+=pd(ds).getDay()===5?'<ol><li>Monte um simulado de 30 questões FCC com assuntos de todo o bloco.</li><li>Faça cronometrado (1h30).</li><li>Corrija e anote os erros.</li></ol>':'<p>Resolva 30 a 40 questões dos assuntos revisados hoje.</p>';
   }else{
     html+='<p>'+esc(b.txt)+'</p><p class="mut">Use a aba <a href="#anteriores" data-goprov style="color:var(--acc);font-weight:600">Provas anteriores</a>: lá tem a prova, a folha de respostas com cronômetro e a correção pelo gabarito oficial.</p>';
   }
@@ -540,7 +544,7 @@ function renderCiclo(){
       if(fs==='0'&&isDone(d.d))return false;if(fs==='1'&&!isDone(d.d))return false;return true});
     if(!ds.length)return;
     const k=weeks[w][0].k;const doneN=weeks[w].filter(d=>isDone(d.d)).length;
-    html+='<div class="wk card"><h3><span>Semana '+w+' · '+({c:'Conteúdo',r:'Revisão',s:'Simulados',f:'Fim de ano'}[k])+'</span><span class="mut" style="font-size:14px">'+doneN+'/5 · '+esc(fmt(weeks[w][0].d).split(', ')[1])+'</span></h3>'+ds.map(d=>{
+    html+='<div class="wk card"><h3><span>Semana '+w+' · '+({c:'Conteúdo',r:'Revisão',s:'Simulados',f:'Fim de ano'}[k])+(weeks[w][0].ph?' · Fase '+weeks[w][0].ph+': '+esc((D.phases||{})[weeks[w][0].ph]||''):'')+'</span><span class="mut" style="font-size:14px">'+doneN+'/5 · '+esc(fmt(weeks[w][0].d).split(', ')[1])+'</span></h3>'+ds.map(d=>{
       const title=d.k==='c'?d.s.map(i=>T[i].t).join(' + '):(d.k==='r'?'Revisão do bloco':d.x);
       return '<div class="drow"><input type="checkbox" aria-label="Concluído" data-d="'+d.d+'"'+(isDone(d.d)?' checked':'')+'><button data-open="'+d.d+'"><span class="dt">'+esc(fmt(d.d))+(d.h?' · feriado':'')+'</span><br><b>'+esc(title)+'</b>'+(d.k==='c'?'<br><span class="dt">18h: '+esc(T[d.b].t)+'</span>':'')+(d.k==='c'&&[d.b,...d.s].some(i=>topicNotes(i).any)?'<br><span class="ntag">📝 tem anotação</span>':'')+'</button></div>'}).join('')+'</div>';
   });
