@@ -70,7 +70,7 @@ main.wrap{padding-top:24px;padding-bottom:64px}
   <div class="wrap">
     <div class="top"><b>Ciclo de estudos · foco TRF4</b><span id="sync">Salvando neste aparelho</span></div>
     <nav id="nav">
-      <a href="#hoje">Hoje</a><a href="#ciclo">Ciclo completo</a><a href="#progresso">Progresso e chances</a><a href="#provas">As provas</a><a href="#anteriores">Provas anteriores</a><a href="#biblioteca">Biblioteca</a><a href="#ajustes">Ajustes</a>
+      <a href="#hoje">Hoje</a><a href="#ciclo">Trilha de estudos</a><a href="#progresso">Progresso e chances</a><a href="#provas">As provas</a><a href="#anteriores">Provas anteriores</a><a href="#biblioteca">Biblioteca</a><a href="#ajustes">Ajustes</a>
     </nav>
   </div>
 </header>
@@ -89,6 +89,12 @@ main.wrap{padding-top:24px;padding-bottom:64px}
 .blk.done .bt{text-decoration:line-through;opacity:.7}
 .blk .hr{font-size:13px;color:var(--mut);font-weight:600}
 .blk .bt{font-weight:600}
+.ty{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.05em;padding:3px 8px;border-radius:6px;text-transform:uppercase;margin-right:6px;color:#0f1f1b}
+.ty.teo{background:#cfe0ff}.ty.que{background:#ffd8a8}.ty.rev{background:#e3d2ff}.ty.lei{background:#c9f0d2}.ty.sim{background:#ffb4a6}
+.blk .num{flex:none;font-family:"Inter Tight";font-weight:700;color:var(--mut);min-width:18px}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.meta b{font-family:"Inter Tight";font-size:20px;color:var(--acc)}
+.chips{margin-top:4px}.chips .ty{font-size:10px;padding:2px 6px}
 .stat{font-family:"Inter Tight";font-size:40px;font-weight:700;color:var(--acc);line-height:1}
 .note{font-size:13px;color:var(--mut)}
 .warn{background:var(--coral);color:#fff;border-radius:10px;padding:10px 14px;font-weight:600}
@@ -125,8 +131,8 @@ main.wrap{padding-top:24px;padding-bottom:64px}
 .filters select,.filters input[type=search]{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;min-height:44px}
 </style>
 <section id="v-ciclo" class="hidden">
-  <h1 style="font-size:36px">Ciclo completo: 51 semanas</h1>
-  <p class="mut">Jan a mar: base · abr a jun: aprofundamento · jul a set: temas avançados · out a nov: últimos temas · nov a dez: simulados. A última semana de cada bloco é só de revisão.</p>
+  <h1 style="font-size:36px">Trilha de estudos: 51 semanas</h1>
+  <p class="mut">Cada dia é uma meta com tarefas em ordem: <span class="ty teo">Teoria</span><span class="ty lei">Lei seca</span><span class="ty que">Questões</span><span class="ty rev">Revisão</span><span class="ty sim">Simulado</span>. Toque num dia para abrir a meta. Jan a mar: base · abr a jun: aprofundamento · jul a set: temas avançados · out a nov: últimos temas · nov a dez: simulados. A última semana de cada bloco é só de revisão.</p>
   <div class="filters">
     <input type="search" id="fq" placeholder="Buscar assunto (ex.: OAuth, RAID, crase)">
     <select id="fp"><option value="">Todos os assuntos</option></select>
@@ -359,7 +365,7 @@ function blocksOf(day){
     out.push({key:'b',hr:'18h00–19h00',kind:'basica',tid:day.b});
     if(day.s.length===1)out.push({key:'s0',hr:'19h00–21h00',kind:'esp',tid:day.s[0],dur:120});
     else{out.push({key:'s0',hr:'19h00–20h00',kind:'esp',tid:day.s[0],dur:60});out.push({key:'s1',hr:'20h00–21h00',kind:'esp',tid:day.s[1],dur:60})}
-    out.push({key:'q',hr:'21h00–21h30',kind:'quest'});
+    out.push({key:'q',hr:'21h00–21h30',kind:pd(day.d).getDay()===5?'simsem':'quest'});
     out.push({key:'r',hr:'21h30–22h00',kind:'rev'});
   }else if(day.k==='r'){
     out.push({key:'rb',hr:'18h00–19h00',kind:'revb'});
@@ -376,18 +382,41 @@ function blockTitle(day,b){
     case 'basica':return (day.b2?'Revisão: ':'')+t.t;
     case 'esp':return t.t;
     case 'quest':return 'Questões do assunto de hoje';
-    case 'rev':return 'Revisão espaçada e flashcards';
+    case 'rev':return 'Revisões programadas (24 h, 7 e 30 dias)';
+    case 'simsem':return 'Simulado da semana (20 questões FCC)';
     case 'revb':return 'Revisão das matérias básicas do bloco';
     case 'revbloco':return 'Revisão dos assuntos de '+WD[pd(day.d).getDay()].toLowerCase()+' deste bloco';
     case 'simcurto':return day.d&&pd(day.d).getDay()===5?'Simulado do bloco (30 questões FCC)':'Questões dos assuntos revisados';
     default:return b.txt||'';
   }
 }
+const LAWA=new Set(['dr','l2','fg']);
+function typeOf(day,b){
+  if(b.kind==='basica'||b.kind==='esp'){const t=T[b.tid];return t&&LAWA.has(t.a)?['lei','Lei seca']:['teo','Teoria']}
+  if(b.kind==='quest')return ['que','Questões'];
+  if(b.kind==='rev'||b.kind==='revb'||b.kind==='revbloco')return ['rev','Revisão'];
+  if(b.kind==='simcurto')return pd(day.d).getDay()===5?['sim','Simulado']:['que','Questões'];
+  return ['sim','Simulado'];
+}
+function minOf(b){return {basica:60,quest:30,rev:30,simsem:30,revb:60,revbloco:120,simcurto:60,livre:240}[b.kind]||b.dur||60}
+const fmtMin=m=>m>=60?(Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'')):m+' min';
+function tyHtml(day,b){const [c,l]=typeOf(day,b);return '<span class="ty '+c+'">'+l+'</span>'}
+function dayProg(ds){const day=byDate[ds];const bs=blocksOf(day);const m=dayState(ds).b||{};const n=isDone(ds)?bs.length:bs.filter(x=>m[x.key]).length;return [n,bs.length]}
+function simHtml(ds){
+  const day=byDate[ds];const tids=new Set();DAYS.filter(d=>d.w===day.w&&d.k==='c'&&d.d<=ds).forEach(d=>{tids.add(d.b);d.s.forEach(x=>tids.add(x))});
+  const pool=[];tids.forEach(id=>{const f=F[id];if(f&&f.q)f.q.forEach((q,i)=>pool.push({k:id+'_'+i,q}))});
+  let seed=7;for(const c of ds)seed=(seed*31+c.charCodeAt(0))%2147483647;
+  const out=[];const used=new Set();while(out.length<Math.min(20,pool.length)){seed=(seed*1103515245+12345)%2147483648;const j=seed%pool.length;if(!used.has(j)){used.add(j);out.push(pool[j])}}
+  QZ=out;if(!QZ.length)return '<p class="mut">Sem questões no app para os assuntos desta semana.</p>';
+  return '<p>Questões misturadas de todos os assuntos estudados nesta semana, no estilo FCC. Faça de uma vez, cronometrando cerca de 1,5 min por questão (30 min no total), sem consultar nada.</p><div class="qsum" id="qzSum"></div>'
+   +QZ.map((o,n)=>'<div class="qz" data-qk="'+o.k+'"><div class="st">'+(n+1)+'. <span class="mut">['+esc(T[+o.k.split('_')[0]].t)+']</span> '+esc(o.q[0])+'</div>'+o.q[1].map((a,j)=>'<button class="op" data-j="'+j+'">'+'ABCDE'[j]+') '+esc(a)+'</button>').join('')+'<div class="ex2"></div></div>').join('')
+   +'<div class="qsum"><button class="btn alt" id="qzReset">Refazer o simulado</button></div>';
+}
 function reviewTopics(ds){
   // revisões em 1 dia de estudo, 7, 28 e 91 dias
   const out=[];const i=DAYS.findIndex(x=>x.d===ds);
   const prev=i>0?DAYS[i-1]:null;
-  const cands=[[prev&&prev.d,'1 dia'],[addDays(ds,-7),'7 dias'],[addDays(ds,-28),'30 dias'],[addDays(ds,-91),'90 dias']];
+  const cands=[[prev&&prev.d,'24 h'],[addDays(ds,-7),'7 dias'],[addDays(ds,-28),'30 dias'],[addDays(ds,-91),'90 dias']];
   cands.forEach(([d,l])=>{const x=d&&byDate[d];if(x&&x.k==='c')x.s.forEach(t=>out.push([t,l]))});
   return out;
 }
@@ -445,14 +474,16 @@ function prob(ex,h,cov){const e=D.exams[ex];const he=h*(0.4+0.6*cov);return e.pm
 
 // ---------- render: hoje ----------
 function pickToday(){const t=todayStr();if(byDate[t])return t;const nx=DAYS.find(d=>d.d>=t);return nx?nx.d:DAYS[DAYS.length-1].d}
+function metaHead(){const i=DAYS.findIndex(d=>d.d===cur);const day=byDate[cur];const bs=blocksOf(day);const [n,tot]=dayProg(cur);const mins=bs.reduce((a,b)=>a+minOf(b),0);const pc=Math.round(n/tot*100);
+  return '<div class="meta"><span><b>Meta '+(i+1)+'</b> <span class="mut">de '+DAYS.length+' · '+tot+' tarefas · '+fmtMin(mins)+'</span></span><span class="mut">'+n+' de '+tot+' feitas</span></div><div class="bar" style="margin-top:6px"><i style="width:'+pc+'%"></i></div>'}
 function renderHoje(){
   const day=byDate[cur];if(!day)return;
   const st=dayState(cur);const t=todayStr();
   const label=cur===t?'Hoje':(cur<t?'Dia passado':'Próximo dia de estudo');
   const kindL={c:'Conteúdo',r:'Semana de revisão',s:'Semana de simulados',f:'Fim de ano'}[day.k];
-  $('hojeHead').innerHTML='<span class="tag">'+esc(label)+'</span><span class="tag">Semana '+day.w+' · '+kindL+'</span>'+(day.ph?'<span class="tag c">Fase '+day.ph+': '+esc((D.phases||{})[day.ph]||'')+'</span>':'')+(day.h?'<span class="tag c">Feriado: '+esc(day.h)+' (passe para o sábado)</span>':'')+'<h1>'+esc(fmt(cur))+'</h1>'+(t<D.start&&cur===D.start?'<p class="mut">O ciclo começa em '+esc(fmt(D.start))+'. Já dá para olhar o primeiro dia.</p>':'');
+  $('hojeHead').innerHTML='<span class="tag">'+esc(label)+'</span><span class="tag">Semana '+day.w+' · '+kindL+'</span>'+(day.ph?'<span class="tag c">Fase '+day.ph+': '+esc((D.phases||{})[day.ph]||'')+'</span>':'')+(day.h?'<span class="tag c">Feriado: '+esc(day.h)+' (passe para o sábado)</span>':'')+'<h1>'+esc(fmt(cur))+'</h1>'+metaHead()+(t<D.start&&cur===D.start?'<p class="mut">O ciclo começa em '+esc(fmt(D.start))+'. Já dá para olhar o primeiro dia.</p>':'');
   const marks=st.b||{};
-  $('hojeBlocks').innerHTML=blocksOf(day).map(b=>'<button class="blk'+(marks[b.key]?' done':'')+'" data-k="'+b.key+'"><span class="chk">'+(marks[b.key]?'✓':'')+'</span><span><span class="hr">'+b.hr+'</span><br><span class="bt">'+esc(blockTitle(day,b))+'</span>'+(b.tid!=null?'<br>'+(T[b.tid].p.includes('T')?'<span class="tag c">Cai no TRF4</span>':'<span class="tag" style="background:var(--line);color:var(--ink)">Complemento</span>'):'')+noteBadge(blockNotes(cur,b))+'</span></button>').join('');
+  $('hojeBlocks').innerHTML=blocksOf(day).map(b=>'<button class="blk'+(marks[b.key]?' done':'')+'" data-k="'+b.key+'"><span class="chk">'+(marks[b.key]?'✓':'')+'</span><span>'+tyHtml(day,b)+'<span class="hr">'+fmtMin(minOf(b))+' · '+b.hr+'</span><br><span class="bt">'+esc(blockTitle(day,b))+'</span>'+(b.tid!=null?'<br>'+(T[b.tid].p.includes('T')?'<span class="tag c">Cai no TRF4</span>':'<span class="tag" style="background:var(--line);color:var(--ink)">Complemento</span>'):'')+noteBadge(blockNotes(cur,b))+'</span></button>').join('');
   $('hojeDone').textContent=st.done?'Dia concluído ✓ (toque para desfazer)':'Marcar o dia como concluído';
   // stats
   const h=totalHours();$('sHoras').textContent=h.toFixed(0);
@@ -514,7 +545,7 @@ function wireQuiz(){
 }
 function openBlock(ds,key){
   const day=byDate[ds];const b=blocksOf(day).find(x=>x.key===key);const st=dayState(ds);
-  const objs=(st.o||{});let html='<button class="btn alt closex" id="dlgX">Fechar</button><div class="mut">'+esc(fmt(ds))+' · '+b.hr+'</div><h2 id="dlgT">'+esc(blockTitle(day,b))+'</h2>';
+  const objs=(st.o||{});let html='<button class="btn alt closex" id="dlgX">Fechar</button><div class="mut">'+tyHtml(day,b)+esc(fmt(ds))+' · '+b.hr+' · '+fmtMin(minOf(b))+'</div><h2 id="dlgT">'+esc(blockTitle(day,b))+'</h2>';
   if(b.tid!=null){
     const t=T[b.tid];
     html+='<p><span class="tag">TRF4</span> <span class="mut">'+esc(D.areas[t.a])+'</span></p>';
@@ -530,6 +561,8 @@ function openBlock(ds,key){
        +'<textarea class="ntxt" data-rn placeholder="Anotação sobre esta leitura" aria-label="Anotação sobre esta leitura">'+esc(v.n||'')+'</textarea></details></div>'}).join('');
     html+=fccHtml(b.tid,ds);
     html+='<div class="rd"><b>Mais questões para treinar:</b> <a href="'+esc(qUrl(t))+'" target="_blank" rel="noopener">busca pronta de questões '+esc(bancaFor(t))+' ↗</a>'+'<div class="w">E veja como o assunto caiu no TRF4: aba <a href="#anteriores" data-goprov>Provas anteriores</a>.</div>'+'</div>';
+  }else if(b.kind==='simsem'){
+    html+=simHtml(ds);
   }else if(b.kind==='quest'){
     const ts=day.s.map(i=>T[i]);
     html+='<h3>Passo a passo (30 min)</h3><ol><li>Abra o TEC Concursos ou o QConcursos (as questões são gratuitas com limite diário).</li><li>Filtre pelo assunto e pela banca, de 2020 em diante:<ul>'+ts.map(t=>'<li><b>'+esc(t.t)+'</b>: '+esc(bancaFor(t))+'</li>').join('')+'</ul></li><li>Resolva pelo menos 15 questões. Na FCC errar não desconta: nunca deixe questão em branco.</li><li>Cada erro vai para o caderno de erros com o motivo (não sabia, li errado, confundi conceitos).</li></ol>';
@@ -587,10 +620,10 @@ function renderCiclo(){
       if(p&&d.k!=='c')return false;
       if(fs==='0'&&isDone(d.d))return false;if(fs==='1'&&!isDone(d.d))return false;return true});
     if(!ds.length)return;
-    const k=weeks[w][0].k;const doneN=weeks[w].filter(d=>isDone(d.d)).length;
-    html+='<div class="wk card"><h3><span>Semana '+w+' · '+({c:'Conteúdo',r:'Revisão',s:'Simulados',f:'Fim de ano'}[k])+(weeks[w][0].ph?' · Fase '+weeks[w][0].ph+': '+esc((D.phases||{})[weeks[w][0].ph]||''):'')+'</span><span class="mut" style="font-size:14px">'+doneN+'/5 · '+esc(fmt(weeks[w][0].d).split(', ')[1])+'</span></h3>'+ds.map(d=>{
+    const k=weeks[w][0].k;const doneN=weeks[w].filter(d=>isDone(d.d)).length;let wn=0,wt=0;weeks[w].forEach(d=>{const [a,b]=dayProg(d.d);wn+=a;wt+=b});
+    html+='<div class="wk card"><h3><span>Semana '+w+' · '+({c:'Conteúdo',r:'Revisão',s:'Simulados',f:'Fim de ano'}[k])+(weeks[w][0].ph?' · Fase '+weeks[w][0].ph+': '+esc((D.phases||{})[weeks[w][0].ph]||''):'')+'</span><span class="mut" style="font-size:14px">'+doneN+'/'+weeks[w].length+' metas · '+esc(fmt(weeks[w][0].d).split(', ')[1])+'</span></h3><div class="bar"><i style="width:'+Math.round(wn/wt*100)+'%"></i></div>'+ds.map(d=>{
       const title=d.k==='c'?d.s.map(i=>T[i].t).join(' + '):(d.k==='r'?'Revisão do bloco':d.x);
-      return '<div class="drow"><input type="checkbox" aria-label="Concluído" data-d="'+d.d+'"'+(isDone(d.d)?' checked':'')+'><button data-open="'+d.d+'"><span class="dt">'+esc(fmt(d.d))+(d.h?' · feriado':'')+'</span><br><b>'+esc(title)+'</b>'+(d.k==='c'?'<br><span class="dt">18h: '+esc(T[d.b].t)+'</span>':'')+(d.k==='c'&&[d.b,...d.s].some(i=>topicNotes(i).any)?'<br><span class="ntag">📝 tem anotação</span>':'')+'</button></div>'}).join('')+'</div>';
+      return '<div class="drow"><input type="checkbox" aria-label="Concluído" data-d="'+d.d+'"'+(isDone(d.d)?' checked':'')+'><button data-open="'+d.d+'"><span class="dt">Meta '+(DAYS.indexOf(d)+1)+' · '+esc(fmt(d.d))+(d.h?' · feriado':'')+' · '+dayProg(d.d).join('/')+' tarefas</span><br><b>'+esc(title)+'</b>'+(d.k==='c'?'<br><span class="dt">18h: '+esc(T[d.b].t)+'</span>':'')+'<div class="chips">'+blocksOf(d).map(b=>tyHtml(d,b)).join('')+'</div>'+(d.k==='c'&&[d.b,...d.s].some(i=>topicNotes(i).any)?'<br><span class="ntag">📝 tem anotação</span>':'')+'</button></div>'}).join('')+'</div>';
   });
   $('cicloList').innerHTML=html||'<p class="mut">Nada encontrado.</p>';
 }
