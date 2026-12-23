@@ -129,7 +129,7 @@ main.wrap{padding-top:24px;padding-bottom:64px}
   <p class="mut">Jan a mar: base · abr a jun: aprofundamento · jul a set: temas avançados · out a nov: últimos temas · nov a dez: simulados. A última semana de cada bloco é só de revisão.</p>
   <div class="filters">
     <input type="search" id="fq" placeholder="Buscar assunto (ex.: OAuth, RAID, crase)">
-    <select id="fp"><option value="">Todas as provas</option><option value="T">Só o que cai no TRF4</option><option value="P">PF</option><option value="B">Bacen</option><option value="C">TCE-RS</option></select>
+    <select id="fp"><option value="">Todos os assuntos</option></select>
     <select id="fs"><option value="">Todos</option><option value="0">Pendentes</option><option value="1">Concluídos</option></select>
   </div>
   <div id="cicloList"></div>
@@ -228,6 +228,11 @@ textarea{width:100%;min-height:120px;border-radius:10px;border:1px solid var(--l
 .tip{background:var(--lime);color:var(--g);border-radius:10px;padding:12px 14px;margin:12px 0;font-weight:500}
 .closex{float:right}
 .hrs{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.ex p{margin:8px 0;line-height:1.55}.ex{border-left:4px solid var(--acc);padding:2px 0 2px 14px;margin:10px 0 6px}
+.dg{width:100%;height:auto;font-family:inherit;margin:8px 0}.dg rect{fill:var(--card);stroke:var(--line)}.dg rect.h{fill:var(--g);stroke:var(--g)}.dg rect.a{fill:light-dark(#e6f5c8,#22402f);stroke:light-dark(#b9e48a,#3d6b4f)}.dg text{fill:var(--ink)}.dg text.t2{fill:#fff}.dg text.m{fill:var(--mut)}.dg text.m2{fill:#cfe3da}.dg .ln{stroke:var(--mut);stroke-width:1.5}.dg .ar{fill:var(--mut)}.dg .tri{fill:light-dark(#e6f5c8,#22402f);stroke:var(--acc);stroke-width:2}.dg .h2{fill:var(--acc);font-weight:700}.dg .rok{fill:#d8f0c0}.dg .rmd{fill:#ffe2a8}.dg .rhi{fill:#ffb4a6}.dg .rok+text,.dg .rmd+text,.dg .rhi+text{fill:#0f1f1b}.dg .lane{stroke:var(--line);stroke-width:6}.dg .dot{fill:var(--acc)}
+.fig{margin:12px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}.fig img{width:100%;height:auto;display:block;max-height:420px;object-fit:contain}.fig figcaption{font-size:13px;color:#4d615a;margin-top:6px}.fig figcaption a{color:#00463c}
+.fcc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;background:var(--card)}.fcc li{margin:6px 0}
+.qz{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}.qz .st{font-weight:600;margin-bottom:8px}.qz button.op{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}.qz button.op:hover{border-color:var(--acc)}.qz button.op.ok{background:#d8f0c0;border-color:#5a9c2e;color:#0f1f1b}.qz button.op.bad{background:#ffd3cb;border-color:#c4402c;color:#0f1f1b}.qz .ex2{margin-top:8px;font-size:14px}.qsum{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .rd{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--card)}
 .rd a{color:var(--acc);font-weight:700}
 .rd .w{margin:4px 0 8px}
@@ -263,23 +268,19 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const EXN={P:'PF',T:'TRF4',B:'Bacen',C:'TCE-RS'};
 const WD=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const LIB=[
- ['L1','Operating Systems: Three Easy Pieces','https://pages.cs.wisc.edu/~remzi/OSTEP/','Sistemas operacionais, memória, concorrência, RAID e sistemas de arquivos. Inglês.'],
- ['L2','Dive into Systems','https://diveintosystems.org/','Arquitetura, representação de dados, C, Assembly, cache, multicore e GPU. Inglês.'],
  ['L3','Computer Networks: A Systems Approach','https://book.systemsapproach.org/','Redes inteiras: Ethernet, IP, roteamento, TCP/UDP, aplicações e segurança de redes. Inglês.'],
  ['L4','Database Design – 2nd Edition','https://opentextbc.ca/dbdesign01/','Modelos, ER, relacional, normalização e SQL. Inglês.'],
  ['L5','Pense em Python','https://github.com/PenseAllen/PensePython2e','Python e lógica de programação. Português.'],
  ['L6','Open Data Structures','https://opendatastructures.org/','Listas, pilhas, filas, árvores, hash, ordenação e grafos. Inglês.'],
  ['L7','Crypto 101','https://www.crypto101.io/','Criptografia simétrica e assimétrica, hash, MAC, assinatura e TLS. Inglês.'],
  ['L8','Cartilha de Segurança para Internet (CERT.br)','https://cartilha.cert.br/','Malware, golpes, ataques, senhas, criptografia básica, redes e celular. Português.'],
- ['L9','Fundamentos de Engenharia Reversa (Mente Binária)','https://mentebinaria.gitbook.io/engenharia-reversa','Engenharia reversa, formato PE e depuração. Português.'],
- ['L10','Aprendendo Assembly (Mente Binária)','https://mentebinaria.gitbook.io/assembly','Assembly x86. Português.'],
- ['L11','Guia Foca GNU/Linux','https://www.guiafoca.org/','Linux: comandos, permissões, administração, logs e servidores. Português.'],
- ['L12','NIST SP 800-86 (guia de forense)','https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-86.pdf','Processo forense, coleta, arquivos, SO, rede e aplicações. Inglês.'],
  ['L13','Dive into Deep Learning','https://d2l.ai/','Machine learning, redes neurais, deep learning e PLN. Inglês.'],
- ['L14','Documentação do SQLite','https://www.sqlite.org/fileformat.html','Formato do arquivo, WAL e transações (cai em perícia de celular).'],
  ['L15','Manual de Redação da Presidência da República','https://www.gov.br/pt-br/servicos/consultar-o-manual-de-redacao-da-presidencia-da-republica','Redação oficial. Português.'],
- ['L16','Legislação no Planalto','https://www4.planalto.gov.br/legislacao','CF, Código Penal, CPP, Leis 8.112, 14.133, 13.709, 12.965, 12.527, 4.320, LC 101 e outras.'],
- ['L17','Provas antigas (Cebraspe e FCC)','#anteriores','Todas estão na aba Provas anteriores, com folha de respostas e correção.'],
+ ['L16','Legislação no Planalto','https://www4.planalto.gov.br/legislacao','CF e as leis do edital: 8.112, 9.784, 8.429, 12.618, 13.709, 13.146, 14.133 e outras.'],
+ ['L17','Provas antigas do TRF4 (FCC)','#anteriores','Estão na aba Provas anteriores, com folha de respostas e correção.'],
+ ['L18','Guia do Scrum 2020 (português)','https://scrumguides.org/docs/scrumguide/v2020/2020-Scrum-Guide-PortugueseBR-3.0.pdf','O guia oficial, curto. Cai literalmente.'],
+ ['L19','OWASP Top 10 2021','https://owasp.org/Top10/pt_BR/','As 10 categorias de risco de aplicações web, em português.'],
+ ['L20','Atos normativos do CNJ','https://atos.cnj.jus.br/','Resoluções do CNJ citadas no edital (IA, PDPJ-Br, TIC, acessibilidade).'],
 ];
 const DIST={
  P:[['Criminalística',18],['Segurança da Informação',14],['Banco de Dados',13],['Sistemas Operacionais',10],['Redes',9],['Português',8],['Programação',7],['Direitos Humanos',6],['Direito Administrativo',5],['Raciocínio Lógico',5],['Redação Oficial',4],['Noções de Informática',4],['Direito Constitucional',4],['Processo Penal',4],['Engenharia de Software',3],['Direito Penal',2],['Estruturas de Dados',2],['Arquitetura de Computadores',1],['Marco Civil',1]],
@@ -290,7 +291,7 @@ const DIST={
 const DISTN={P:'PF 2025 – Perito Área 3 (120 itens)',T:'TRF4 2025 – Análise de Sistemas (50 questões)',B:'Bacen 2024 – Analista de TI (120 itens)',C:'TCE-RS 2025 – Auditor de TI (180 itens; específicos sem divisão publicada)'};
 
 let D=null,T=[],DAYS=[],byDate={};const CASE_ID=272;
-let S={days:{},prev:0,hd:4,nt:{},rn:{},pv:{}};
+let S={days:{},prev:0,hd:4,nt:{},rn:{},pv:{},qz:{}};let F={};
 let db=null,uid=null,cur=null,charts={};
 
 // ---------- login ----------
@@ -306,9 +307,9 @@ $('logout').onclick=()=>{try{localStorage.removeItem('cic_auth')}catch(e){}try{s
 
 // ---------- storage ----------
 function saveLocal(){try{localStorage.setItem('cic_state',JSON.stringify(S))}catch(e){}}
-function loadLocal(){try{const x=JSON.parse(localStorage.getItem('cic_state')||'null');if(x&&x.days)S=Object.assign(S,x)}catch(e){}S.nt=S.nt||{};S.rn=S.rn||{};S.pv=S.pv||{}}
+function loadLocal(){try{const x=JSON.parse(localStorage.getItem('cic_state')||'null');if(x&&x.days)S=Object.assign(S,x)}catch(e){}S.nt=S.nt||{};S.rn=S.rn||{};S.pv=S.pv||{};S.qz=S.qz||{}}
 let ntTimer=null;
-function saveNotes(){saveLocal();clearTimeout(ntTimer);ntTimer=setTimeout(()=>{if(db&&uid)db.doc('data/users/'+uid+'/notes').set({nt:S.nt,rn:S.rn,pv:S.pv}).then(()=>flag('Salvo na nuvem')).catch(()=>flag('Salvo neste aparelho'))},800)}
+function saveNotes(){saveLocal();clearTimeout(ntTimer);ntTimer=setTimeout(()=>{if(db&&uid)db.doc('data/users/'+uid+'/notes').set({nt:S.nt,rn:S.rn,pv:S.pv,qz:S.qz}).then(()=>flag('Salvo na nuvem')).catch(()=>flag('Salvo neste aparelho'))},800)}
 function dayState(ds){return S.days[ds]||{}}
 function setDay(ds,patch){
   const v=Object.assign({},dayState(ds),patch);S.days[ds]=v;saveLocal();
@@ -331,14 +332,14 @@ async function connectDb(){
       snap.docs.forEach(doc=>{
         const key=doc.id||'';const v=doc.data()||{};
         if(key==='cfg'){if(v.prev!=null)S.prev=v.prev;if(v.hd)S.hd=v.hd;changed=true}
-        else if(key==='notes'){if(!$('dlg').classList.contains('hidden'))return;S.nt=v.nt||S.nt;S.rn=v.rn||S.rn;S.pv=v.pv||S.pv;changed=true}
+        else if(key==='notes'){if(!$('dlg').classList.contains('hidden'))return;S.nt=v.nt||S.nt;S.rn=v.rn||S.rn;S.pv=v.pv||S.pv;S.qz=v.qz||S.qz;changed=true}
         else if(key.startsWith('d')){S.days[key.slice(1)]=Object.assign({},v);changed=true}
       });
       // envia para a nuvem o que só existe neste aparelho
       if(!(snap.metadata&&snap.metadata.fromCache)){
         const inCloud=new Set(snap.docs.map(x=>x.id));
         Object.keys(S.days).forEach(ds=>{if(!inCloud.has('d'+ds))db.doc('data/users/'+uid+'/d'+ds).set(S.days[ds]).catch(()=>{})});
-        if(!inCloud.has('notes')&&(Object.keys(S.nt).length||Object.keys(S.rn).length||Object.keys(S.pv).length))saveNotes();
+        if(!inCloud.has('notes')&&(Object.keys(S.nt).length||Object.keys(S.rn).length||Object.keys(S.pv).length||Object.keys(S.qz).length))saveNotes();
       }
       flag('Sincronizado entre aparelhos');
       if(changed){saveLocal();render()}
@@ -439,7 +440,7 @@ function noteBadge(x){
 function hoursOf(ds){const s=dayState(ds);if(s.h!=null&&s.h!=='')return Number(s.h)||0;return s.done?S.hd:0}
 function totalHours(){return S.prev+DAYS.reduce((a,d)=>a+hoursOf(d.d),0)}
 function topicDone(){const set=new Set();DAYS.forEach(d=>{if(isDone(d.d)&&d.k==='c'){set.add(d.b);d.s.forEach(x=>set.add(x))}});return set}
-function coverage(ex){const done=topicDone();const all=T.filter(t=>t.p.includes(ex));if(!all.length)return 0;return all.filter(t=>done.has(t.id)).length/all.length}
+function coverage(ex){const done=topicDone();const all=T.filter(t=>t&&t.p.includes(ex));if(!all.length)return 0;return all.filter(t=>done.has(t.id)).length/all.length}
 function prob(ex,h,cov){const e=D.exams[ex];const he=h*(0.4+0.6*cov);return e.pmax/(1+Math.exp(-(he-e.h50)/e.s))}
 
 // ---------- render: hoje ----------
@@ -470,13 +471,54 @@ $('hojeNext').onclick=()=>{const i=DAYS.findIndex(d=>d.d===cur);if(i<DAYS.length
 $('hojeToday').onclick=()=>{cur=pickToday();renderHoje()};
 
 // ---------- detail ----------
+function explainHtml(tid){
+  const f=F[tid];if(!f||!f.x)return '';
+  let h='<h3>Entenda o assunto</h3><div class="ex">'+f.x.map(p=>'<p>'+esc(p)+'</p>').join('')+'</div>';
+  (f.g||[]).forEach(k=>{const sv=(F._svg||{})[k];if(sv)h+='<div class="figsvg">'+sv+'</div>'});
+  (f.i||[]).forEach(k=>{const im=(F._img||{})[k];if(im)h+='<figure class="fig"><img loading="lazy" src="'+esc(im[0])+'" alt="'+esc(im[1])+'" onerror="this.closest(\'figure\').style.display=\'none\'"><figcaption>'+esc(im[1])+' · Imagem: '+esc(im[2])+', via <a href="'+esc(im[3])+'" target="_blank" rel="noopener">Wikimedia Commons ↗</a></figcaption></figure>'});
+  return h;
+}
+const MIX={273:'pt',307:'dr',397:'l2'};
+function quizSet(tid,ds){
+  const f=F[tid];
+  if(f&&f.q&&f.q.length)return f.q.map((q,i)=>({k:tid+'_'+i,q}));
+  const a=MIX[tid];if(!a)return [];
+  const pool=[];Object.keys(F).forEach(id=>{const t=T[+id];if(t&&t.a===a&&F[id].q)F[id].q.forEach((q,i)=>pool.push({k:id+'_'+i,q}))});
+  let seed=0;for(const c of ds)seed=(seed*31+c.charCodeAt(0))%2147483647;
+  const out=[];const used=new Set();while(out.length<Math.min(10,pool.length)){seed=(seed*1103515245+12345)%2147483648;const j=seed%pool.length;if(!used.has(j)){used.add(j);out.push(pool[j])}}
+  return out;
+}
+let QZ=[];
+function fccHtml(tid,ds){
+  const f=F[tid];let h='';
+  if(f&&f.d&&f.d.length)h+='<h3>Como a FCC cobra este assunto</h3><div class="fcc"><ul>'+f.d.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';
+  QZ=quizSet(tid,ds);if(!QZ.length)return h;
+  h+='<h3>Treino FCC ('+QZ.length+' questões)</h3><p class="note">Toque na alternativa: a correção aparece na hora e fica salva. Na prova, errar não desconta, então nunca deixe em branco.</p><div class="qsum" id="qzSum"></div>';
+  h+=QZ.map((o,n)=>'<div class="qz" data-qk="'+o.k+'"><div class="st">'+(n+1)+'. '+esc(o.q[0])+'</div>'+o.q[1].map((a,j)=>'<button class="op" data-j="'+j+'">'+'ABCDE'[j]+') '+esc(a)+'</button>').join('')+'<div class="ex2"></div></div>').join('');
+  h+='<div class="qsum"><button class="btn alt" id="qzReset">Refazer estas questões</button></div>';
+  return h;
+}
+function paintQ(box){
+  const k=box.dataset.qk;const o=QZ.find(x=>x.k===k);const sel=S.qz[k];
+  box.querySelectorAll('button.op').forEach(b=>{b.classList.remove('ok','bad');if(sel==null)return;const j=+b.dataset.j;if(j===o.q[2])b.classList.add('ok');else if(j===sel)b.classList.add('bad')});
+  box.querySelector('.ex2').innerHTML=sel==null?'':'<b>'+(sel===o.q[2]?'Acertou!':'Errou. A certa é a '+'ABCDE'[o.q[2]]+'.')+'</b> '+esc(o.q[3]);
+}
+function paintSum(){
+  const el=$('qzSum');if(!el)return;const done=QZ.filter(o=>S.qz[o.k]!=null);const ok=done.filter(o=>S.qz[o.k]===o.q[2]).length;
+  el.innerHTML=done.length?'<span class="res">'+ok+' de '+done.length+' certas</span> <span class="mut">('+Math.round(ok/done.length*100)+'%)'+(done.length<QZ.length?' · faltam '+(QZ.length-done.length):'')+'</span>':'';
+}
+function wireQuiz(){
+  $('dlgPane').querySelectorAll('.qz').forEach(box=>{paintQ(box);box.onclick=e=>{const b=e.target.closest('button.op');if(!b)return;const k=box.dataset.qk;if(S.qz[k]!=null)return;S.qz[k]=+b.dataset.j;saveNotes();paintQ(box);paintSum()}});
+  paintSum();
+  const r=$('qzReset');if(r)r.onclick=()=>{QZ.forEach(o=>delete S.qz[o.k]);saveNotes();$('dlgPane').querySelectorAll('.qz').forEach(paintQ);paintSum()};
+}
 function openBlock(ds,key){
   const day=byDate[ds];const b=blocksOf(day).find(x=>x.key===key);const st=dayState(ds);
   const objs=(st.o||{});let html='<button class="btn alt closex" id="dlgX">Fechar</button><div class="mut">'+esc(fmt(ds))+' · '+b.hr+'</div><h2 id="dlgT">'+esc(blockTitle(day,b))+'</h2>';
   if(b.tid!=null){
     const t=T[b.tid];
-    html+='<p>'+t.p.map(x=>'<span class="tag">'+EXN[x]+'</span>').join('')+' <span class="mut">'+esc(D.areas[t.a])+'</span></p>';
-    if(!t.p.includes('T'))html+='<div class="tip" style="background:var(--card);color:var(--ink);border:1px solid var(--line)"><b>Complemento:</b> este assunto não está no edital do TRF4. Se o tempo apertar, faça só a leitura rápida.</div>';
+    html+='<p><span class="tag">TRF4</span> <span class="mut">'+esc(D.areas[t.a])+'</span></p>';
+    html+=explainHtml(b.tid);
     html+='<h3>No fim, tu precisas saber explicar</h3>'+t.o.map((o,i)=>{const k=b.tid+'_'+i;return '<label class="obj"><input type="checkbox" data-o="'+k+'"'+(objs[k]?' checked':'')+'><span>'+esc(o)+'</span></label>'}).join('');
     if(t.d)html+='<div class="tip">'+esc(t.d)+'</div>';
     html+=stepsFor(day,b,t);
@@ -486,7 +528,8 @@ function openBlock(ds,key){
        +'<div class="hls">'+(v.h||[]).map((h,j)=>'<div class="hl"><mark>'+esc(h)+'</mark><button data-delh="'+j+'" aria-label="Apagar trecho">×</button></div>').join('')+'</div>'
        +'<details'+((v.h||[]).length||(v.n||'')?' open':'')+'><summary>Sublinhar trecho e anotar</summary><div class="nrow"><input placeholder="Cole aqui o trecho que quer sublinhar" aria-label="Trecho para sublinhar"><button class="btn lime" data-addh>Sublinhar</button></div>'
        +'<textarea class="ntxt" data-rn placeholder="Anotação sobre esta leitura" aria-label="Anotação sobre esta leitura">'+esc(v.n||'')+'</textarea></details></div>'}).join('');
-    html+='<div class="rd"><b>Questões para treinar:</b> <a href="'+esc(qUrl(t))+'" target="_blank" rel="noopener">busca pronta de questões '+esc(bancaFor(t))+' ↗</a>'+'<div class="w">E veja como o assunto caiu no TRF4: aba <a href="#anteriores" data-goprov>Provas anteriores</a>.</div>'+'</div>';
+    html+=fccHtml(b.tid,ds);
+    html+='<div class="rd"><b>Mais questões para treinar:</b> <a href="'+esc(qUrl(t))+'" target="_blank" rel="noopener">busca pronta de questões '+esc(bancaFor(t))+' ↗</a>'+'<div class="w">E veja como o assunto caiu no TRF4: aba <a href="#anteriores" data-goprov>Provas anteriores</a>.</div>'+'</div>';
   }else if(b.kind==='quest'){
     const ts=day.s.map(i=>T[i]);
     html+='<h3>Passo a passo (30 min)</h3><ol><li>Abra o TEC Concursos ou o QConcursos (as questões são gratuitas com limite diário).</li><li>Filtre pelo assunto e pela banca, de 2020 em diante:<ul>'+ts.map(t=>'<li><b>'+esc(t.t)+'</b>: '+esc(bancaFor(t))+'</li>').join('')+'</ul></li><li>Resolva pelo menos 15 questões. Na FCC errar não desconta: nunca deixe questão em branco.</li><li>Cada erro vai para o caderno de erros com o motivo (não sabia, li errado, confundi conceitos).</li></ol>';
@@ -520,6 +563,7 @@ function openBlock(ds,key){
     box.querySelector('.hls').onclick=e=>{const d=e.target.closest('[data-delh]');if(!d)return;const v=get();v.h=v.h.filter((_,j)=>j!=d.dataset.delh);put(v);drawH()};
     box.querySelector('[data-rn]').oninput=e=>{const v=get();v.n=e.target.value;put(v)};
   });
+  wireQuiz();
   const gp=$('dlgPane').querySelector('[data-goprov]');if(gp)gp.onclick=()=>closeDlg();
   $('dlgMark').onclick=()=>{const bm=Object.assign({},dayState(ds).b||{});bm[key]=!bm[key];const all=blocksOf(day).every(x=>bm[x.key]);setDay(ds,{b:bm,done:all?true:dayState(ds).done});closeDlg();render()};
   $('dlgH').onchange=e=>{setDay(ds,{h:e.target.value===''?null:Number(e.target.value)});render()};
@@ -578,7 +622,7 @@ function renderProg(){
   mk('cCum',{type:'line',data:{labels:lab,datasets:[{label:'Feito',data:a1,borderColor:css('--acc'),pointRadius:0,borderWidth:3},{label:'Planejado',data:a2,borderColor:'#888',borderDash:[6,4],pointRadius:0,borderWidth:2}]},options:base});
   // áreas
   const done=topicDone();
-  $('areaBars').innerHTML=Object.keys(D.areas).map(a=>{const all=T.filter(t=>t.a===a);const n=all.filter(t=>done.has(t.id)).length;const pc=all.length?Math.round(n/all.length*100):0;return '<div class="arow"><div>'+esc(D.areas[a])+'<div class="bar"><i style="width:'+pc+'%"></i></div></div><b>'+pc+'%</b></div>'}).join('');
+  $('areaBars').innerHTML=Object.keys(D.areas).map(a=>{const all=T.filter(t=>t&&t.a===a);const n=all.filter(t=>done.has(t.id)).length;const pc=all.length?Math.round(n/all.length*100):0;return '<div class="arow"><div>'+esc(D.areas[a])+'<div class="bar"><i style="width:'+pc+'%"></i></div></div><b>'+pc+'%</b></div>'}).join('');
   renderRitmo();
 }
 function renderRitmo(){
@@ -600,34 +644,18 @@ function renderLib(){$('libList').innerHTML=LIB.map(([c,n,u,d])=>'<div class="ca
 // ---------- provas anteriores ----------
 const DDG=q=>'https://duckduckgo.com/?q='+encodeURIComponent('\\ '+q);
 const PV=[
- {id:'pf25',ex:'P',ano:2025,banca:'Cebraspe',cargo:'Perito Criminal Federal – Área 3 (Informática Forense)',tipo:'CE',n:120,min:270,obs:'Itens 1 a 50: conhecimentos básicos (caderno de básicos de Perito). Itens 51 a 120: específicos da Área 3. Mais a discursiva de 30 linhas.',
-  l:[['Caderno da Área 3','https://arquivos.qconcursos.com/prova/arquivo_prova/135118/cespe-cebraspe-2025-policia-federal-perito-criminal-federal-area-3-informatica-forense-prova.pdf'],['Caderno de básicos (itens 1 a 50)','https://cdn.cebraspe.org.br/concursos/pf_25/arquivos/106_PF_CB1_01.pdf'],['Gabarito dos básicos','https://cdn.cebraspe.org.br/concursos/pf_25/arquivos/5A49198A6084706823226C79C28FFDBB1129FD5D938C9919AD9C1FC97E54701A.pdf'],['Gabarito da Área 3',DDG('gabarito oficial definitivo PF 2025 perito criminal federal área 3 informática forense cebraspe')],['Discursiva: padrão de resposta','https://cdn.cebraspe.org.br/concursos/PF_25/arquivos/D2D4C6C3DCB37954F7268220891582B67F81A41042156DFD8140D313792EAD8D.pdf']]},
- {id:'pf18',ex:'P',ano:2018,banca:'Cebraspe',cargo:'Perito Criminal Federal – Área 3 (Informática)',tipo:'CE',n:120,min:270,obs:'Mesma banca e mesma área: é o melhor treino depois da de 2025.',
-  l:[['Prova completa','https://apcf.org.br/wp-content/uploads/2022/02/perito_criminal_federal_area_3_informatica.pdf'],['Gabarito',DDG('gabarito definitivo PF 2018 perito criminal federal área 3 cespe')],['Questões comentadas (específicos)','https://www.estrategiaconcursos.com.br/blog/?p=141884']]},
- {id:'pf13',ex:'P',ano:2013,banca:'Cespe',cargo:'Perito Criminal Federal – Área 3 (Informática)',tipo:'CE',n:120,min:270,obs:'Prova mais antiga: o estilo é o mesmo, mas alguns temas mudaram.',
-  l:[['Prova',DDG('prova cespe 2013 polícia federal perito criminal federal área 3 pdf')],['Gabarito',DDG('gabarito cespe 2013 polícia federal perito criminal área 3')]]},
  {id:'trf25',ex:'T',ano:2025,banca:'FCC',cargo:'Analista Judiciário – Análise de Sistemas de Informação',tipo:'ME',n:50,min:240,obs:'Questões 1 a 20: gerais (peso 1). 21 a 50: específicas (peso 2). Mais o estudo de caso.',
   l:[['Prova (questões)','https://www.qconcursos.com/questoes-de-concursos/provas/fcc-2025-trf-4-regiao-analista-judiciario-area-apoio-especializado-especialidade-analise-de-sistemas-de-informacao/questoes'],['Gabarito','https://arquivos.qconcursos.com/prova/arquivo_gabarito/134260/fcc-2025-trf-4-regiao-analista-judiciario-area-apoio-especializado-especialidade-analise-de-sistemas-de-informacao-gabarito.pdf']]},
  {id:'trf19',ex:'T',ano:2019,banca:'FCC',cargo:'Analista Judiciário – Sistemas de Tecnologia da Informação',tipo:'ME',n:60,min:240,obs:'Confira o total de questões no caderno e ajuste na folha.',
   l:[['Prova',DDG('prova FCC 2019 TRF 4ª região analista judiciário sistemas de tecnologia da informação pdf')],['Gabarito',DDG('gabarito FCC 2019 TRF 4ª região analista judiciário sistemas de tecnologia da informação')]]},
  {id:'trf14',ex:'T',ano:2014,banca:'FCC',cargo:'Analista Judiciário – Apoio Especializado – Informática',tipo:'ME',n:60,min:240,obs:'Confira o total de questões no caderno e ajuste na folha.',
   l:[['Prova',DDG('prova FCC 2014 TRF 4ª região analista judiciário apoio especializado informática pdf')],['Gabarito',DDG('gabarito FCC 2014 TRF 4ª região analista judiciário informática')]]},
- {id:'bc24',ex:'B',ano:2024,banca:'Cebraspe',cargo:'Analista – Tecnologia da Informação',tipo:'CE',n:120,min:270,obs:'Itens 1 a 50: básicos. 51 a 120: específicos. Mais 2 discursivas (dissertação de atualidades e situação-problema de TI).',
-  l:[['Prova','https://arquivos.qconcursos.com/prova/arquivo_prova/115515/cespe-cebraspe-2024-bacen-analista-area-tecnologia-da-informacao-prova.pdf'],['Gabarito',DDG('gabarito definitivo cebraspe 2024 BCB analista tecnologia da informação')],['Discursiva P3: padrão de resposta','https://arquivos.qconcursos.com/prova/arquivo_gabarito/115517/cespe-cebraspe-2024-bacen-analista-area-tecnologia-da-informacao-prova-discursiva-gabarito.pdf'],['Discursiva P4: padrão de resposta','https://cdn.cebraspe.org.br/concursos/BCB_24/arquivos/BCB_24_PADRO_DE_RESPOSTA_DEFINITIVO_CARGO_2.PDF']]},
- {id:'bc13',ex:'B',ano:2013,banca:'Cespe',cargo:'Analista – Área 1: Análise e Desenvolvimento de Sistemas',tipo:'CE',n:120,min:270,obs:'Prova antiga do Bacen, mesma banca.',
-  l:[['Prova','https://www.estudegratis.com.br/images/provas/27064-cespe-2013-bacen-analista-analise-e-desenvolvimento-de-sistemas-prova.pdf'],['Gabarito',DDG('gabarito cespe 2013 bacen analista área 1 análise e desenvolvimento de sistemas')]]},
- {id:'tce25g',ex:'C',ano:2025,banca:'Cebraspe',cargo:'Auditor de Controle Externo – Conhecimentos gerais (P1)',tipo:'CE',n:80,min:180,obs:'Prova P1, igual para todos os auditores.',
-  l:[['Prova','https://arquivos.qconcursos.com/prova/arquivo_prova/139088/cespe-cebraspe-2025-tce-rs-auditor-de-controle-externo-conhecimentos-gerais-cargos-de-1-a-4-prova.pdf'],['Gabarito',DDG('gabarito definitivo cebraspe 2025 TCE-RS auditor de controle externo conhecimentos gerais')]]},
- {id:'tce25e',ex:'C',ano:2025,banca:'Cebraspe',cargo:'Auditor de Controle Externo – TI (P2, específicos)',tipo:'CE',n:100,min:210,obs:'Mais as 2 discursivas de 15 linhas.',
-  l:[['Prova','https://arquivos.qconcursos.com/prova/arquivo_prova/139092/cespe-cebraspe-2025-tce-rs-auditor-de-controle-externo-ace-especialidade-tecnologia-da-informacao-prova.pdf'],['Gabarito','https://cdn.cebraspe.org.br/concursos/TCE_RS_25/arquivos/8A75D46D7873A4767936A670A6468C132E6E8EE2B8CF2A5AD2D7615EDD29F7D9.pdf']]},
- {id:'tce18',ex:'C',ano:2018,banca:'FCC',cargo:'Auditor Público Externo (concurso anterior)',tipo:'ME',n:100,min:270,obs:'Concurso anterior do TCE-RS, outra banca. Se não houver caderno de TI, use o de Administração Pública só para os conhecimentos gerais. Ajuste o total de questões na folha.',
-  l:[['Questões da prova (Administração Pública)','https://questoes.grancursosonline.com.br/prova/tce-rs-rs-2018-fcc-auditor-publico-externo-area-administracao-publica'],['Procurar caderno de TI',DDG('prova FCC 2018 TCE-RS auditor público externo ciência da computação pdf')]]},
 ];
 let pvFilter='',pvTick=null;
 function pvState(id){return Object.assign({a:{},g:'',n:null,t:0,r:null,nota:''},S.pv[id]||{})}
 function pvPut(id,v){S.pv[id]=v;saveNotes()}
 function renderAnt(){
-  const ex=[['','Todas'],['P','PF'],['T','TRF4'],['B','Bacen'],['C','TCE-RS']];
+  const ex=[];
   $('pvFilter').innerHTML=ex.map(([k,n])=>'<button class="btn '+(pvFilter===k?'':'alt')+'" data-pf="'+k+'">'+n+'</button>').join('');
   $('pvList').innerHTML=PV.filter(p=>!pvFilter||p.ex===pvFilter).map(p=>{
     const st=pvState(p.id);const r=st.r;
@@ -702,6 +730,7 @@ async function enter(){
   loadLocal();
   if(!D){
     try{const r=await fetch('data.json');D=await r.json()}catch(e){$('hojeHead').innerHTML='<p class="warn">Não consegui carregar o ciclo. Recarregue a página.</p>';return}
+    try{const r2=await fetch('fcc.json');F=await r2.json()}catch(e){F={}}
     T=D.topics;DAYS=D.days;DAYS.forEach(d=>byDate[d.d]=d);
   }
   cur=pickToday();render();connectDb();
